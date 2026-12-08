@@ -22,9 +22,9 @@ DOCS = os.path.join(AQUI, "..", "docs", "v1")
 ASIENTO_R0, ASIENTO_R1, ASIENTO_Z0, ASIENTO_ANG = 20, 62, 64, 25
 BOCA_TAPA = 127 - 12          # boca del techo menos el soporte de sensores
 TECHO_LIBRE = 220 - 1.6 - 5   # debajo del reborde de la tapa
-ROTOR_Z = 3 + 55 + 1 + 10     # donde arrancan las paletas
-PALETAS = {"corta": 60, "media": 85, "larga": 110}
-PALETA_RADIO = 42
+ROTOR_Z = 3 + 64 + 1 + 10     # donde arrancan las paletas (columna de 64 mm)
+PALETAS = {"mini": 50, "corta": 65, "media": 80, "larga": 100}
+PALETA_RADIO = 54            # alcance de la punta (simulacion_fisica.py)
 NICHO_ANCHO, PLATO_Z, SALIDA_Z = 118, 32 + 8, 176.8
 CAJON_CM3 = 520
 TOLVA_CM3 = 560
@@ -368,7 +368,7 @@ def main():
     w("## Qué cambia en el diseño con todo esto\n")
     w("| # | Hallazgo | Qué se hace |")
     w("|---|---|---|")
-    w("| 1 | El camionero y otros mates medianos quedaban entre dos paletas | **Se agrega una paleta media (85 mm)** ✅ hecho |")
+    w("| 1 | Los mates quedaban entre dos largos de paleta | **Cuatro largos: 50, 65, 80 y 100 mm** ✅ hecho |")
     w("| 2 | Las calabazas quedaban justo por debajo del 90 % en 15 s | **La limpieza normal pasa a 20 s** ✅ hecho |")
     w("| 2b | La yerba seca y el mate dulce necesitan más | **Limpieza larga de 40 s** manteniendo el botón 2 s ✅ hecho en el firmware |")
     w("| 3 | Cada mate necesita otra dosis (18 a 40 g) | **3 tamaños de dosis** (20, 30 y 40 g) que se eligen con doble toque ✅ hecho en el firmware |")

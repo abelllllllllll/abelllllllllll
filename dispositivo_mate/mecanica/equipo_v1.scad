@@ -55,7 +55,7 @@ mate_alto_max = 130;
 
 // --- Estación de limpieza ---
 col_d      = 32;   // columna que aloja el motor del rotor
-col_alto   = 55;   // desde el piso
+col_alto   = 64;   // desde el piso (JGA25 de 52 mm + encoder de ~10 mm)
 asiento_r0 = boca_min/2;   // radio interior de las costillas
 asiento_r1 = boca_max/2;   // radio exterior
 asiento_z0 = 64;           // altura del borde interior de las costillas
@@ -67,10 +67,12 @@ cajon_z    = 4;   cajon_h = 42;
 cubo_d     = 36;   // "paraguas" que tapa la columna
 cubo_h     = 10;
 eje_rotor_d = 4.0; eje_rotor_plano = 3.5;   // JGA25-370: eje Ø4 con cara plana
-paleta_esp = 2.6;
-paleta_larga = 110;   // set largo: mates altos (camionero, imperial)
-paleta_media = 85;    // set medio: imperial, acero térmico (lo pidió la simulación)
-paleta_corta = 60;    // set corto: calabacitas y mates bajos
+paleta_esp = 2.0;     // TPU 95A de 2 mm (lo eligió calculos/simulacion_fisica.py)
+paleta_alcance = 54; // radio de la punta: llega a la pared de todos los mates (simulacion_fisica.py)
+paleta_larga = 100;   // set largo: camionero (columna de 64 mm: no puede pasar de 100)
+paleta_media = 80;    // set medio: imperial, acero térmico
+paleta_corta = 65;    // set corto: calabaza mediana, vidrio, cerámica
+paleta_mini  = 50;    // set mini: calabaza chica, palo santo, silicona
 
 // --- Estación de carga ---
 plato_d = 124;  plato_z = 32;
@@ -159,6 +161,8 @@ module carcasa(lado) {
         for (y=[30, 100, 180], z=[20, 110, 195])
             translate([lado < 0 ? modulo_ancho - pared - 1 : -1, y, z]) rotate([0, 90, 0])
                 cylinder(d=3.3, h=pared + 2);
+        // drenaje: el agua que baje por la columna sale por abajo (detrás de la columna, dentro de la ranura)
+        if (lado < 0) for (sx=[-1, 1]) translate([cxL + sx*11, cy + 32, -1]) cylinder(d=5, h=pared + 2);
         // USB-C atrás (módulo izquierdo), alineado con el cargador de la bandeja
         if (lado < 0) translate([usb_x - 5, D - pared - 1, band_z + 5]) cube([10, pared + 2, 4.5]);
         // rebajes para las patas de silicona Ø12
@@ -253,7 +257,8 @@ module columna_motor() {
         translate([0, 0, col_alto - 4]) cylinder(d=7.5, h=6);         // eje + buje
         for (s=[-1, 1]) translate([s*8.5, 0, col_alto - 4]) cylinder(d=3.3, h=6);
         for (a=[0, 120, 240]) rotate([0, 0, a]) translate([col_d/2 + 4, 0, -1]) cylinder(d=3.3, h=5);
-        translate([-5, 0, -1]) cube([10, col_d, 10]);              // salida de cables hacia atrás
+        // salida de cables hacia atrás, 14 mm sobre el piso: el agua que junte el piso no entra al motor
+        translate([-5, 0, 14]) cube([10, col_d, 10]);
     }
 }
 
@@ -300,7 +305,8 @@ module cubo_rotor() {
 module paleta(alto) {
     rotate([90, 0, 0]) linear_extrude(height=paleta_esp, center=true)
         polygon([[5.5, -cubo_h + 2], [17, -cubo_h + 2], [17, 0], [16, alto*0.25],
-                 [40, alto*0.55], [42, alto*0.9], [30, alto], [8, alto], [6, alto*0.3], [5.5, 0]]);
+                 [paleta_alcance - 2, alto*0.55], [paleta_alcance, alto*0.9], [paleta_alcance - 12, alto],
+                 [8, alto], [6, alto*0.3], [5.5, 0]]);
 }
 
 // Cajón de residuos en "U": sale por el frente rodeando la columna
@@ -363,6 +369,8 @@ module cuerpo_dosificador_v1() {
             translate([dos_entrada[0] - 3, -cuello_ancho/2, 0]) cube([cuello_largo, cuello_ancho, cuello_alto]);
             // orejas para atornillar a la pared de la torre (y = torre_y)
             translate([torre_y - dos_y_brida - 3, -22, -8]) cube([3, 44, 16]);
+            // soporte del motor vibrador (moneda Ø10 x 3): sacude la entrada para que la yerba fina no haga puente
+            translate([dos_entrada[0] + 4, 12, -7]) cube([16, 7.5, 14]);
         }
         en_eje_dos() {
             translate([-1, 0, 0]) rotate([0, 90, 0]) cylinder(d=tubo_di, h=dos_largo - 3 + 1);
@@ -371,6 +379,8 @@ module cuerpo_dosificador_v1() {
             translate([dos_largo - 5, 0, 0]) rotate([0, 90, 0]) cylinder(d=3.3, h=10);    // eje M3 del fondo
             for (sx=[-1, 1]) translate([-1, sx*13, 0]) rotate([0, 90, 0]) cylinder(d=3.3, h=6);
             for (sx=[-1, 1]) translate([torre_y - dos_y_brida - 4, sx*17, 0]) rotate([0, 90, 0]) cylinder(d=3.3, h=5);
+            translate([dos_entrada[0] + 12, 19.6, 0]) rotate([90, 0, 0]) cylinder(d=10.4, h=3.2);   // vibrador
+            translate([dos_entrada[0] + 12 - 1.5, 16, 4]) cube([3, 4, 4]);                            // cables
         }
     }
 }
@@ -407,6 +417,74 @@ module tapa_tolva() {
             translate([0, 0, -1]) cylinder(d=tolva_d - 9, h=7);
         }
     }
+}
+
+// ============================================================================
+//  PIEZAS PARA FABRICAR Y PROBAR
+// ============================================================================
+// Rejilla del cajón: deja la yerba 8 mm arriba del agua que escurre (el mate lavado deja ~40 ml)
+module rejilla_cajon() {
+    ranura = col_d + 6;
+    x0 = cajon_x0 + 2.6; x1 = cajon_x1 - 2.6; y0 = 2.6; y1 = torre_y - 4.6;
+    zr = cajon_z + 2 + 8;
+    difference() {
+        union() {
+            translate([x0, y0, zr]) cube([x1 - x0, y1 - y0, 2]);
+            for (x=[x0 + 4, x1 - 8], y=[y0 + 4, y1 - 8]) translate([x, y, cajon_z + 2]) cube([4, 4, 9]);
+            translate([cxL - 12, y0, zr]) cube([24, 6, 12]);                 // tirador
+        }
+        // hueco de la ranura en U (con 1 mm de juego)
+        translate([cxL - ranura/2 - 3, cy, zr - 1]) cube([ranura + 6, y1, 4]);
+        translate([cxL, cy, zr - 1]) cylinder(d=ranura + 6, h=4);
+        // agujeros de 4 mm cada 8 mm
+        for (x=[x0 + 6:8:x1 - 6], y=[y0 + 12:8:y1 - 6])
+            if (abs(x - cxL) > ranura/2 + 6 || y < cy - ranura/2 - 6)
+                translate([x, y, zr - 1]) cylinder(d=4, h=4, $fn=12);
+    }
+}
+
+// Banco de prueba de la limpieza: base + 4 columnas que sostienen el asiento a la altura real.
+// Sirve para probar rotor, paletas y asiento con mates usados ANTES de imprimir las carcasas.
+module banco_limpieza() {
+    lado = 2 * (asiento_r1 + 16);
+    zr = z_asiento(asiento_r1) - 16;     // donde apoya el aro exterior del asiento
+    difference() {
+        union() {
+            translate([-lado/2, -lado/2, 0]) cube([lado, lado, pared]);                         // piso (=piso del equipo)
+            difference() {                                                                     // borde: bandeja para la yerba
+                translate([-lado/2, -lado/2, 0]) cube([lado, lado, 18]);
+                translate([-lado/2 + 2.4, -lado/2 + 2.4, pared]) cube([lado - 4.8, lado - 4.8, 20]);
+            }
+            for (a=[45, 135, 225, 315]) rotate([0, 0, a]) {
+                translate([asiento_r1 + 2.5, 0, 0]) cylinder(d=10, h=zr);                      // columna
+                translate([asiento_r1 + 7.5, -5, 0]) cube([4, 10, zr + 5]);                    // tope del aro
+            }
+        }
+        for (a=[0, 120, 240]) rotate([0, 0, a]) translate([col_d/2 + 4, 0, -1]) cylinder(d=2.6, h=pared + 2);
+        translate([-6, lado/2 - 4, pared]) cube([12, 6, 10]);                                  // salida de cables
+    }
+}
+
+// Pieza de prueba de tolerancias (imprimir PRIMERO, ~25 min): define la holgura de los encastres
+module pieza_prueba() {
+    module rotulo(t, x, y) { translate([x, y, 3.4]) linear_extrude(0.8) text(t, size=3, halign="center"); }
+    difference() {
+        cube([96, 46, 4]);
+        // eje del N20 (Ø3 con cara plana de 2,5)
+        for (i=[0:2]) translate([10 + i*14, 34, -1]) agujero_D(3.0 + [0.10, 0.15, 0.20][i]*2, 2.5 + [0.10, 0.15, 0.20][i], 6);
+        // eje del JGA25 (Ø4 con cara plana de 3,5)
+        for (i=[0:2]) translate([10 + i*14, 18, -1]) agujero_D(4.0 + [0.15, 0.25, 0.35][i]*2, 3.5 + [0.15, 0.25, 0.35][i], 6);
+        // insertos M3 para calor
+        for (i=[0:2]) translate([56 + i*14, 34, 1]) cylinder(d=[4.0, 4.2, 4.4][i], h=4);
+        // agujeros pasantes M3
+        for (i=[0:2]) translate([56 + i*14, 18, -1]) cylinder(d=[3.2, 3.3, 3.4][i], h=6);
+        // encastre cuadrado (para la tapa, tolva y cajón): 10,2 / 10,3 / 10,4
+        for (i=[0:2]) translate([2 + i*12 + 6, 2.5, -1]) cube([[10.2, 10.3, 10.4][i], 10.2, 6]);
+    }
+    for (i=[0:2]) { rotulo(["0,10", "0,15", "0,20"][i], 10 + i*14, 39); rotulo(["0,15", "0,25", "0,35"][i], 10 + i*14, 23);
+                    rotulo(["4,0", "4,2", "4,4"][i], 56 + i*14, 39); rotulo(["3,2", "3,3", "3,4"][i], 56 + i*14, 23); }
+    translate([56, 3, 0]) cube([10, 10, 8]);                       // taco de 10 x 10 para probar en los encastres
+    translate([71, 4, 0]) linear_extrude(4.8) text("MATE", size=5);
 }
 
 // ============================================================================
@@ -488,16 +566,17 @@ module pos(nombre, ex=0) {
     if (nombre == "sinfin")        translate([modulo_ancho + ex*0.4, 0, ex*0.6]) en_eje_dos() translate([1, 0, 0]) rotate([0, 90, 0]) sinfin_v1();
     if (nombre == "electronica")   electronica();
     if (nombre == "bandeja")       translate([0, ex*1.2, 0]) bandeja_electronica();
+    if (nombre == "rejilla")       translate([0, -ex*1.2, ex*0.3]) rejilla_cajon();
     if (nombre == "mate_limpieza") translate([cxL, cy, z_asiento(52.5) + ex*1.5]) mate_camionero(true);
     if (nombre == "mate_carga")    translate([modulo_ancho + cxL + ex*0.4, cy, plato_z + 6]) mate_camionero(false);
 }
 
 // Primero las piezas opacas y al final las translúcidas (así se ve el interior)
-piezas_ens = ["bandeja", "columna_motor", "asiento", "cubo_rotor", "paletas", "cajon",
+piezas_ens = ["rejilla", "bandeja", "columna_motor", "asiento", "cubo_rotor", "paletas", "cajon",
               "plato", "dosificador", "sinfin", "electronica", "tapa_tolva",
               "mate_limpieza", "mate_carga", "tolva",
               "carcasa_izq", "carcasa_der", "techo_izq", "techo_der", "tapa_limpieza"];
-colores = ["#8a8f8a", "#777777", "#555555", "#c0392b", "#e67e22", "#1c1c1e",
+colores = ["#6b7a5e", "#8a8f8a", "#777777", "#555555", "#c0392b", "#e67e22", "#1c1c1e",
            "#3a3a3c", "#cfcfcf", "#f39c12", "#2e8b57", "#2c2c2e",
            "#1e4d8c", "#1e4d8c", "#7d8a8f",
            "#1c1c1e", "#1c1c1e", "#1c1c1e", "#1c1c1e", "#2c2c2e"];
@@ -561,11 +640,23 @@ else if (pieza == "asiento")       translate([0, 0, -z_asiento(asiento_r0) + 12]
 else if (pieza == "cubo_rotor")    translate([0, 0, cubo_h]) mirror([0, 0, 1]) cubo_rotor();
 else if (pieza == "paleta_larga")  translate([0, 0, paleta_esp/2]) rotate([-90, 0, 0]) paleta(paleta_larga);
 else if (pieza == "paleta_media")  translate([0, 0, paleta_esp/2]) rotate([-90, 0, 0]) paleta(paleta_media);
+else if (pieza == "paleta_mini")   translate([0, 0, paleta_esp/2]) rotate([-90, 0, 0]) paleta(paleta_mini);
 else if (pieza == "paleta_corta")  translate([0, 0, paleta_esp/2]) rotate([-90, 0, 0]) paleta(paleta_corta);
 else if (pieza == "cajon")         translate([0, 0, -cajon_z]) cajon();
 else if (pieza == "tapa_limpieza") translate([0, 0, H]) mirror([0, 0, 1]) tapa_limpieza();
 else if (pieza == "plato")         plato();
 else if (pieza == "bandeja")       translate([0, 0, -band_z]) bandeja_electronica();
+else if (pieza == "rejilla_cajon") translate([0, 0, -(cajon_z + 2)]) rejilla_cajon();
+else if (pieza == "banco_limpieza") banco_limpieza();
+else if (pieza == "banco_limpieza_armado") {
+    color("SaddleBrown") banco_limpieza();
+    color("#777") translate([0, 0, pared]) columna_motor();
+    color("#555") asiento();
+    color("#c0392b") translate([0, 0, pared + col_alto + 1]) cubo_rotor();
+    color("#e67e22") translate([0, 0, pared + col_alto + 1 + cubo_h]) for (a=[0, 120, 240]) rotate([0, 0, a]) paleta(paleta_corta);
+    color("#1e4d8c", 0.45) translate([0, 0, z_asiento(52.5)]) mate_camionero(true);
+}
+else if (pieza == "pieza_prueba")  pieza_prueba();
 else if (pieza == "dosificador")   translate([0, 0, -(dos_z - 18)]) cuerpo_dosificador_v1();   // con soportes bajo el tubo
 else if (pieza == "sinfin_v1")     sinfin_v1();
 // --- piezas en su posición, para el visor 3D ---

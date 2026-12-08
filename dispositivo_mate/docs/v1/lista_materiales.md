@@ -8,7 +8,7 @@ Precios **orientativos** en euros, para **1 unidad** comprada en tiendas online 
 | # | Componente | Cant. | Para qué | Precio aprox. |
 |---|---|---|---|---|
 | 1 | ESP32-C3 SuperMini | 1 | Cerebro | 3-4 € |
-| 2 | Motorreductor **JGA25-370, 6 V, ~130 rpm, con encoder** | 1 | Rotor de limpieza (necesita fuerza) | 10-14 € |
+| 2 | Motorreductor **JGA25-370, 6 V, ~130 rpm, con encoder** (largo total ≤ 62 mm) | 1 | Rotor de limpieza (necesita fuerza) | 10-14 € |
 | 3 | Motorreductor **N20, 6 V, ~100 rpm (1:298), con encoder** | 1 | Sinfín dosificador. La simulación pide el de 100 rpm: tiene más fuerza para los palos | 5-8 € |
 | 4 | Driver **DRV8871** (módulo) | 1 | Motor del rotor (3,6 A, limita corriente solo) | 3-5 € |
 | 5 | Driver **TB6612FNG** (módulo) | 1 | Motor del sinfín | 2-3 € |
@@ -25,6 +25,7 @@ Precios **orientativos** en euros, para **1 unidad** comprada en tiendas online 
 | 16 | Fusible rearmable (polyfuse) 3 A | 1 | Protección de sobrecorriente | 0,3 € |
 | 17 | Resistencias 100 kΩ y 33 kΩ | 1+1 | Medir la batería | 0,1 € |
 | 18 | Placa perforada 5×7 cm, cables, conectores JST-XH | — | Montaje | 3-5 € |
+| 19 | **Motor vibrador tipo moneda** 3 V, Ø10 × 3 mm + diodo 1N5819 + resistencia de 33 Ω | 1 | Sacude la entrada de la tolva para que la yerba fina no haga puente | 1 € |
 | | | | **Subtotal electrónica** | **≈ 45-65 €** |
 
 ## Mecánica y ferretería
@@ -41,15 +42,15 @@ Precios **orientativos** en euros, para **1 unidad** comprada en tiendas online 
 
 | Material | Cantidad | Piezas | Precio aprox. |
 |---|---|---|---|
-| **ASA o PETG negro** | ~1,9 kg | Carcasas, techos, tapas, cajón | 37-48 € |
+| **ASA o PETG negro** | ~1,7 kg | Carcasas, techos, tapas, cajón | 37-45 € |
 | **PETG translúcido ahumado** | ~120 g | Tolva | 3-4 € |
-| **PETG natural** (sin pigmento) | ~250 g | Asiento, cubo, cajón, plato, dosificador, sinfín, columna | 5-7 € |
-| **TPU 85A-95A** | ~30 g | Paletas del rotor | 1-2 € |
-| | | **Subtotal** | **≈ 41-54 €** |
+| **PETG natural** (sin pigmento) | ~600 g | Piezas internas y los dos bancos de prueba | 12-15 € |
+| **TPU 95A** | ~70 g | Paletas del rotor (4 largos × 3) | 3-4 € |
+| | | **Subtotal** | **≈ 55-68 €** (2,5 kg en total, laminado con PrusaSlicer: ver [impresion.md](impresion.md)) |
 
 ## Total del prototipo
 
-**≈ 100-135 €** (el plan estimaba 80-120 €). Lo que más pesa es el plástico de las carcasas:
+**≈ 115-150 €** (el plan estimaba 80-120 €), incluyendo los bancos de prueba. Lo que más pesa es el plástico de las carcasas:
 con paredes de 2,4 mm en vez de 3 mm se ahorra ~20 %.
 
 ## Herramientas

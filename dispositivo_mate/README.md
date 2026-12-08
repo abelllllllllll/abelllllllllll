@@ -2,8 +2,8 @@
 
 Plan de desarrollo del primer prototipo funcional.
 
-> Estado: **equipo v1 genérico diseñado** (todas las piezas, lista de materiales, conexiones y firmware).
-> **Nada está probado todavía.** El siguiente paso es imprimir y probar el rotor de limpieza y el dosificador.
+> Estado: **listo para fabricar el prototipo** (diseño, simulaciones, piezas laminadas y plan por etapas).
+> **Nada está probado en la realidad todavía.** Empezar por [el plan de fabricación](fabricacion/plan_fabricacion.md).
 
 ![Equipo v1](mecanica/imagenes/v1_ensamble.png)
 
@@ -27,6 +27,11 @@ sinfín horizontal (arriba del mate) le deja **30 g** de yerba nueva desde una t
 
 | Documento | Qué contiene |
 |---|---|
+| [`fabricacion/plan_fabricacion.md`](fabricacion/plan_fabricacion.md) | **Cómo fabricar el prototipo**: 6 etapas, compras, pruebas y criterios para avanzar |
+| [`docs/v1/impresion.md`](docs/v1/impresion.md) | Gramos, horas y costo de cada pieza (laminado con PrusaSlicer) |
+| [`docs/v1/simulaciones_fisicas.md`](docs/v1/simulaciones_fisicas.md) | Paletas, vuelco, temperatura de motores, batería y resistencia |
+| [`firmware/simulador/`](firmware/simulador/) | Simulador del firmware: 21 casos de uso con hardware virtual |
+| [`fabricacion/registro_pruebas.csv`](fabricacion/registro_pruebas.csv) · [`calculos/analizar_pruebas.py`](calculos/analizar_pruebas.py) | Planilla para anotar las pruebas reales y script que las analiza |
 | [`docs/v1/viabilidad_y_produccion.md`](docs/v1/viabilidad_y_produccion.md) | **¿Es viable?** y qué falta para producirlo |
 | [`docs/v1/receta.md`](docs/v1/receta.md) | **La receta**: medidas y tiempos que salen de la simulación |
 | [`calculos/simulacion.py`](calculos/simulacion.py) | La simulación (dosis, fuerza del motor, limpieza, batería) |

@@ -29,7 +29,7 @@ de sinfín y motor, y simuló **20.000 dosis** de la mejor. Estas son las medida
 | Parámetro | Valor |
 |---|---|
 | Motor del rotor | JGA25-370 de 6 V, ~130 rpm |
-| Paletas | 3 de TPU, en tres largos: corta (60 mm), media (85 mm) y larga (110 mm) |
+| Paletas | 3 de TPU 95A de 2 mm, alcance 54 mm, en cuatro largos: 50, 65, 80 y 100 mm ([simulaciones_fisicas.md](simulaciones_fisicas.md)) |
 | Secuencia normal | **8 tramos de 2,5 s (20 s)**, alternando el sentido de giro |
 | Limpieza larga | **16 tramos (40 s)**, manteniendo el botón 2 s: para yerba seca, reposada o mate dulce |
 | Pasadas de paleta | ~117 en 20 s |

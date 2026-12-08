@@ -10,19 +10,19 @@ Generado por [`calculos/simulacion_escenarios.py`](../../calculos/simulacion_esc
 
 | Mate | Boca | Ancho | Alto | ¿Entra? | Paleta | Dosis sugerida | Observaciones |
 |---|---|---|---|---|---|---|---|
-| Calabaza chica (porongo) | 45 mm | 75 mm | 85 mm | ✅ | corta | 18 g | — |
+| Calabaza chica (porongo) | 45 mm | 75 mm | 85 mm | ✅ | mini | 18 g | — |
 | Calabaza mediana | 55 mm | 90 mm | 100 mm | ✅ | corta | 26 g | — |
 | Camionero | 70 mm | 105 mm | 130 mm | ✅ | larga | 40 g | — |
 | Imperial | 65 mm | 100 mm | 120 mm | ✅ | media | 36 g | — |
 | Torpedo | 60 mm | 85 mm | 140 mm | ❌ | larga | 36 g | boca arriba choca con la salida de yerba |
 | Uruguayo boca ancha | 85 mm | 120 mm | 120 mm | ❌ | media | 54 g | no pasa por la boca de arriba (115 mm); no entra en el nicho de carga |
 | Madera (algarrobo) | 50 mm | 80 mm | 95 mm | ✅ | corta | 22 g | — |
-| Palo santo | 48 mm | 78 mm | 90 mm | ✅ | corta | 19 g | — |
+| Palo santo | 48 mm | 78 mm | 90 mm | ✅ | mini | 19 g | — |
 | Vidrio forrado | 60 mm | 80 mm | 95 mm | ✅ | corta | 24 g | — |
-| Cerámica / enlozado | 65 mm | 85 mm | 90 mm | ✅ | corta | 26 g | — |
+| Cerámica / enlozado | 65 mm | 85 mm | 90 mm | ✅ | mini | 26 g | — |
 | Acero térmico | 75 mm | 85 mm | 105 mm | ✅ | media | 29 g | — |
-| Silicona | 62 mm | 80 mm | 85 mm | ✅ | corta | 23 g | — |
-| Plástico (mate listo) | 60 mm | 75 mm | 90 mm | ✅ | corta | 22 g | — |
+| Silicona | 62 mm | 80 mm | 85 mm | ✅ | mini | 23 g | — |
+| Plástico (mate listo) | 60 mm | 75 mm | 90 mm | ✅ | mini | 22 g | — |
 | Guampa (cuerno, tereré) | 55 mm | 65 mm | 150 mm | ❌ | larga | 30 g | boca abajo choca con la tapa; boca arriba choca con la salida de yerba; no se para solo (base redonda) |
 
 **11 de 14 tipos entran sin cambios.** La dosis sugerida llena el 40 % del volumen del mate; se cambia con `d=<gramos>`.
@@ -33,30 +33,30 @@ Porcentaje de yerba retirada con la limpieza **normal de 20 s** y, entre parént
 
 | Mate | Recién usado, agua caliente | Tereré recién usado (agua fría) | Lavado, con mucha agua | Reposado 2 horas | Mate dulce (azúcar o miel) | Con jugo (tereré con jugo) | Seco de un día | Seco de varios días |
 |---|---|---|---|---|---|---|---|---|
-| Calabaza chica (porongo) | ✅ 95 % (100 %) | ✅ 95 % (100 %) | ✅ 98 % (100 %) | ✅ 90 % (99 %) | ⚠️ 81 % (96 %) | ⚠️ 85 % (97 %) | ⚠️ 74 % (93 %) | ❌ 57 % (80 %) |
-| Calabaza mediana | ✅ 91 % (97 %) | ✅ 91 % (97 %) | ✅ 94 % (98 %) | ⚠️ 85 % (95 %) | ⚠️ 75 % (91 %) | ⚠️ 78 % (93 %) | ❌ 68 % (87 %) | ❌ 51 % (73 %) |
-| Camionero | ✅ 92 % (98 %) | ✅ 92 % (98 %) | ✅ 96 % (98 %) | ⚠️ 87 % (97 %) | ⚠️ 77 % (93 %) | ⚠️ 81 % (95 %) | ❌ 70 % (89 %) | ❌ 53 % (76 %) |
+| Calabaza chica (porongo) | ✅ 92 % (98 %) | ✅ 92 % (98 %) | ✅ 95 % (98 %) | ⚠️ 86 % (96 %) | ⚠️ 76 % (93 %) | ⚠️ 80 % (94 %) | ❌ 69 % (89 %) | ❌ 53 % (75 %) |
+| Calabaza mediana | ✅ 93 % (98 %) | ✅ 93 % (98 %) | ✅ 96 % (98 %) | ⚠️ 87 % (97 %) | ⚠️ 77 % (93 %) | ⚠️ 81 % (95 %) | ❌ 70 % (89 %) | ❌ 53 % (76 %) |
+| Camionero | ✅ 95 % (99 %) | ✅ 95 % (99 %) | ✅ 97 % (100 %) | ⚠️ 89 % (98 %) | ⚠️ 80 % (95 %) | ⚠️ 84 % (97 %) | ⚠️ 73 % (92 %) | ❌ 56 % (79 %) |
 | Imperial | ✅ 92 % (98 %) | ✅ 92 % (98 %) | ✅ 95 % (98 %) | ⚠️ 86 % (96 %) | ⚠️ 76 % (92 %) | ⚠️ 80 % (94 %) | ❌ 69 % (88 %) | ❌ 52 % (75 %) |
-| Madera (algarrobo) | ✅ 93 % (98 %) | ✅ 93 % (98 %) | ✅ 96 % (98 %) | ⚠️ 88 % (97 %) | ⚠️ 78 % (94 %) | ⚠️ 82 % (95 %) | ⚠️ 71 % (90 %) | ❌ 55 % (77 %) |
-| Palo santo | ✅ 95 % (99 %) | ✅ 95 % (99 %) | ✅ 97 % (99 %) | ✅ 90 % (98 %) | ⚠️ 81 % (95 %) | ⚠️ 84 % (97 %) | ⚠️ 74 % (92 %) | ❌ 57 % (80 %) |
-| Vidrio forrado | ✅ 98 % (98 %) | ✅ 98 % (98 %) | ✅ 98 % (98 %) | ✅ 96 % (98 %) | ✅ 91 % (98 %) | ✅ 93 % (98 %) | ⚠️ 86 % (97 %) | ⚠️ 72 % (90 %) |
-| Cerámica / enlozado | ✅ 99 % (99 %) | ✅ 99 % (99 %) | ✅ 99 % (99 %) | ✅ 97 % (99 %) | ✅ 92 % (99 %) | ✅ 94 % (99 %) | ⚠️ 88 % (98 %) | ⚠️ 73 % (92 %) |
+| Madera (algarrobo) | ✅ 95 % (99 %) | ✅ 95 % (99 %) | ✅ 97 % (99 %) | ✅ 90 % (98 %) | ⚠️ 81 % (95 %) | ⚠️ 84 % (97 %) | ⚠️ 74 % (92 %) | ❌ 57 % (80 %) |
+| Palo santo | ✅ 91 % (97 %) | ✅ 91 % (97 %) | ✅ 94 % (97 %) | ⚠️ 85 % (95 %) | ⚠️ 75 % (91 %) | ⚠️ 79 % (93 %) | ❌ 68 % (87 %) | ❌ 51 % (74 %) |
+| Vidrio forrado | ✅ 99 % (99 %) | ✅ 99 % (99 %) | ✅ 99 % (99 %) | ✅ 97 % (99 %) | ✅ 93 % (99 %) | ✅ 95 % (99 %) | ⚠️ 89 % (98 %) | ⚠️ 74 % (92 %) |
+| Cerámica / enlozado | ✅ 96 % (97 %) | ✅ 96 % (97 %) | ✅ 97 % (97 %) | ✅ 94 % (97 %) | ⚠️ 88 % (96 %) | ✅ 90 % (97 %) | ⚠️ 83 % (95 %) | ❌ 67 % (87 %) |
 | Acero térmico | ✅ 100 % (100 %) | ✅ 100 % (100 %) | ✅ 100 % (100 %) | ✅ 98 % (100 %) | ✅ 95 % (100 %) | ✅ 96 % (100 %) | ✅ 91 % (99 %) | ⚠️ 77 % (94 %) |
-| Silicona | ✅ 100 % (100 %) | ✅ 100 % (100 %) | ✅ 100 % (100 %) | ✅ 99 % (100 %) | ✅ 96 % (100 %) | ✅ 97 % (100 %) | ✅ 92 % (99 %) | ⚠️ 80 % (95 %) |
-| Plástico (mate listo) | ✅ 98 % (99 %) | ✅ 98 % (99 %) | ✅ 99 % (99 %) | ✅ 96 % (99 %) | ✅ 90 % (98 %) | ✅ 92 % (99 %) | ⚠️ 85 % (97 %) | ❌ 69 % (89 %) |
+| Silicona | ✅ 98 % (98 %) | ✅ 98 % (98 %) | ✅ 98 % (98 %) | ✅ 96 % (98 %) | ✅ 92 % (98 %) | ✅ 94 % (98 %) | ⚠️ 88 % (97 %) | ⚠️ 75 % (92 %) |
+| Plástico (mate listo) | ✅ 95 % (97 %) | ✅ 95 % (97 %) | ✅ 97 % (97 %) | ✅ 92 % (97 %) | ⚠️ 85 % (95 %) | ⚠️ 88 % (96 %) | ⚠️ 79 % (93 %) | ❌ 63 % (84 %) |
 
 Segundos necesarios para llegar al 90 % (promedio de todos los mates que entran):
 
 | Estado de la yerba | Optimista | Base | Pesimista |
 |---|---|---|---|
-| Recién usado, agua caliente | 7 s | 15 s | 29 s |
-| Tereré recién usado (agua fría) | 7 s | 15 s | 29 s |
-| Lavado, con mucha agua | 5 s | 11 s | 22 s |
+| Recién usado, agua caliente | 7 s | 15 s | 30 s |
+| Tereré recién usado (agua fría) | 7 s | 15 s | 30 s |
+| Lavado, con mucha agua | 6 s | 11 s | 23 s |
 | Reposado 2 horas | 10 s | 20 s | 40 s |
-| Mate dulce (azúcar o miel) | 14 s | 28 s | 57 s |
-| Con jugo (tereré con jugo) | 12 s | 25 s | 50 s |
-| Seco de un día | 18 s | 35 s | 71 s |
-| Seco de varios días | 29 s | 57 s | 115 s |
+| Mate dulce (azúcar o miel) | 14 s | 29 s | 58 s |
+| Con jugo (tereré con jugo) | 13 s | 25 s | 51 s |
+| Seco de un día | 18 s | 36 s | 72 s |
+| Seco de varios días | 29 s | 59 s | 117 s |
 
 ✅ llega con la limpieza normal · ⚠️ llega con la limpieza larga · ❌ no llega ni con la larga.
 
@@ -143,7 +143,7 @@ Variación de referencia (yerba tradicional, 30 g): **5.7 %**.
 
 | # | Hallazgo | Qué se hace |
 |---|---|---|
-| 1 | El camionero y otros mates medianos quedaban entre dos paletas | **Se agrega una paleta media (85 mm)** ✅ hecho |
+| 1 | Los mates quedaban entre dos largos de paleta | **Cuatro largos: 50, 65, 80 y 100 mm** ✅ hecho |
 | 2 | Las calabazas quedaban justo por debajo del 90 % en 15 s | **La limpieza normal pasa a 20 s** ✅ hecho |
 | 2b | La yerba seca y el mate dulce necesitan más | **Limpieza larga de 40 s** manteniendo el botón 2 s ✅ hecho en el firmware |
 | 3 | Cada mate necesita otra dosis (18 a 40 g) | **3 tamaños de dosis** (20, 30 y 40 g) que se eligen con doble toque ✅ hecho en el firmware |

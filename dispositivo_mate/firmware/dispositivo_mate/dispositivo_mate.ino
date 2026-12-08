@@ -46,8 +46,10 @@ const int   LEDS             = 12;
 const uint32_t PWM_HZ        = 20000;
 const int   PWM_BITS         = 10;          // 0..1023
 const float VBAT_DIVISOR     = (100.0f + 33.0f) / 33.0f;
-const float VBAT_MIN         = 6.6f;        // 3,3 V por celda: no arrancar
-const float VBAT_BAJA        = 7.0f;        // avisar
+const float VBAT_MIN         = 6.6f;        // 3,3 V por celda: no cargar yerba
+const float VBAT_MIN_LIMPIEZA = 7.1f;       // el DRV8871 se apaga por debajo de 6,5 V y el rotor trabado
+                                            // baja la batería ~0,55 V (lo encontró el simulador)
+const float VBAT_BAJA        = 7.3f;        // avisar
 const float VBAT_MAX_MOTOR   = 6.0f;        // motores de 6 V: limitar el PWM
 
 // Limpieza
@@ -61,6 +63,8 @@ const int   PULSOS_POR_VUELTA      = 7 * 298;   // N20 con encoder 7 PPR y reduc
 const float SINFIN_POTENCIA        = 0.9f;
 const uint32_t ATASCO_MS           = 600;       // sin pulsos durante este tiempo = atasco
 const int   REINTENTOS_ATASCO      = 3;
+const int   TRAMOS_TRABADOS_MAX    = 3;         // rotor: 3 tramos seguidos sin girar = bloqueado
+const float VACIO_FACTOR           = 1.10f;     // sin yerba el sinfín gira más rápido (AJUSTAR en la prueba)
 const uint32_t DOSIS_MAX_MS        = 40000;     // tiempo máximo de una carga
 
 const uint32_t ESPERA_VUELTA_MAX_MS = 60000;    // si no dan vuelta el mate, se cancela
@@ -78,6 +82,8 @@ int   perfil            = 1;
 float dosis_g           = 30.0f;                   // = perfiles[perfil]
 
 Adafruit_NeoPixel anillo(LEDS, PIN_LED, NEO_GRB + NEO_KHZ800);
+
+float pps_ref             = 85.0f * PULSOS_POR_VUELTA / 60.0f;   // pulsos/s con yerba (se aprende)
 
 volatile uint32_t pulsos_rotor  = 0;
 volatile uint32_t pulsos_sinfin = 0;
@@ -152,6 +158,8 @@ void avisar_naranja(int veces) {
 
 // ---------------------------------------------------------------- BOTÓN
 enum Toque { NADA, CORTO, DOBLE, LARGO, MUY_LARGO };
+// REPOSO, LISTO y ERROR se manejan igual con el botón (antes la calibración solo andaba en REPOSO)
+bool en_espera() { return estado == REPOSO || estado == LISTO || estado == ERROR_ATASCO; }
 Toque leer_boton() {
     static bool antes = false;
     static uint32_t t_baja = 0, t_ultimo_corto = 0;
@@ -163,12 +171,12 @@ Toque leer_boton() {
     if (ahora && !largo_avisado && t - t_baja > 2000) {
         largo_avisado = true;
         // esperar a ver si llega a "muy largo" (6 s) solo en reposo
-        if (estado != REPOSO) r = LARGO;
+        if (!en_espera()) r = LARGO;
     }
     if (!ahora && antes) {
         uint32_t dur = t - t_baja;
-        if (dur > 6000 && estado == REPOSO) r = MUY_LARGO;
-        else if (dur > 2000) r = (estado == REPOSO) ? LARGO : NADA;
+        if (dur > 6000 && en_espera()) r = MUY_LARGO;
+        else if (dur > 2000) r = en_espera() ? LARGO : NADA;
         else if (dur > 40) {
             if (corto_pendiente && t - t_ultimo_corto < 400) { corto_pendiente = false; r = DOBLE; }
             else { corto_pendiente = true; t_ultimo_corto = t; }
@@ -193,7 +201,9 @@ void dormir() {
 // Limpieza: el rotor gira alternando el sentido. Si no gira (encoder quieto) = traba.
 bool ciclo_limpieza(int tramos) {
     cambiar(LIMPIANDO);
+    int trabados = 0;
     for (int tramo = 0; tramo < tramos; tramo++) {
+        bool trabado = false;
         int sentido = (tramo % 2 == 0) ? 1 : -1;
         uint32_t t0 = millis(), t_ult_pulso = millis(), ult = pulsos_rotor;
         rotor(sentido);
@@ -204,11 +214,18 @@ bool ciclo_limpieza(int tramos) {
             if (pulsos_rotor != ult) { ult = pulsos_rotor; t_ult_pulso = millis(); }
             if (millis() - t_ult_pulso > ATASCO_MS) {     // trabado: cambiar de sentido ya
                 Serial.println("Rotor frenado: cambio de sentido");
+                trabado = true;
                 break;
             }
             delay(5);
         }
         rotor(0);
+        trabados = trabado ? trabados + 1 : 0;
+        if (trabados >= TRAMOS_TRABADOS_MAX) {
+            Serial.println("Rotor bloqueado: revisá que nada lo trabe");
+            cambiar(ERROR_ATASCO);
+            return false;
+        }
         delay(150);
     }
     return true;
@@ -221,13 +238,32 @@ bool ciclo_carga(float gramos) {
     uint32_t hechos = 0;
     int reintentos = 0;
     uint32_t t0 = millis();
+    bool primera_ventana = true;
+    int ventanas_rapidas = 0;
     while (hechos < objetivo) {
         uint32_t base = pulsos_sinfin, t_ult = millis(), ult = base;
+        uint32_t t_arranque = millis(), t_vent = 0, p_vent = 0;
         sinfin(1);
         while (hechos + (pulsos_sinfin - base) < objetivo) {
             actualizar_led();
             if (leer_boton() == LARGO) { parar_todo(); return false; }
             if (pulsos_sinfin != ult) { ult = pulsos_sinfin; t_ult = millis(); }
+            // tolva vacía: sin yerba el sinfín gira más rápido. Se mide en ventanas de 0,5 s.
+            if (t_vent == 0 && millis() - t_arranque >= 300) { t_vent = millis(); p_vent = pulsos_sinfin; }
+            if (t_vent && millis() - t_vent >= 500) {
+                float pps = (pulsos_sinfin - p_vent) * 1000.0f / (millis() - t_vent);
+                if (primera_ventana && pps < pps_ref * 1.05f) pps_ref = 0.8f * pps_ref + 0.2f * pps;  // aprende con yerba
+                primera_ventana = false;
+                ventanas_rapidas = pps > pps_ref * VACIO_FACTOR ? ventanas_rapidas + 1 : 0;
+                if (ventanas_rapidas >= 2) {
+                    parar_todo();
+                    Serial.printf("Tolva vacía: cargó ~%.0f g. Recargá la tolva.\n",
+                                  (hechos + pulsos_sinfin - base) / (float)PULSOS_POR_VUELTA * gramos_por_vuelta);
+                    avisar_naranja(5);
+                    return false;
+                }
+                t_vent = millis(); p_vent = pulsos_sinfin;
+            }
             if (millis() - t_ult > ATASCO_MS) break;
             if (millis() - t0 > DOSIS_MAX_MS) { parar_todo(); Serial.println("Tolva vacía?"); avisar_naranja(5); return false; }
             delay(2);
@@ -327,11 +363,12 @@ void loop() {
         case LISTO:
         case ERROR_ATASCO:
             if (b == CORTO || b == LARGO) {
-                if (v < VBAT_MIN) { avisar_naranja(2); Serial.println("Batería baja: cargá por USB-C"); break; }
                 if (puerta_cerrada()) {
+                    if (v < VBAT_MIN_LIMPIEZA) { avisar_naranja(2); Serial.println("Batería baja para limpiar: cargá por USB-C"); break; }
                     bool ok = ciclo_limpieza(b == LARGO ? LIMPIEZA_TRAMOS_LARGA : LIMPIEZA_TRAMOS);
-                    cambiar(ok ? ESPERA_VUELTA : REPOSO);
+                    cambiar(ok ? ESPERA_VUELTA : (estado == ERROR_ATASCO ? ERROR_ATASCO : REPOSO));
                 } else if (b == CORTO) {           // sin tapa no hay mate para limpiar: solo cargar
+                    if (v < VBAT_MIN) { avisar_naranja(2); Serial.println("Batería baja: cargá por USB-C"); break; }
                     cambiar(ciclo_carga(dosis_g) ? LISTO : (estado == ERROR_ATASCO ? ERROR_ATASCO : REPOSO));
                 } else avisar_naranja(3);          // limpieza larga pedida sin la tapa
             } else if (b == DOBLE) { elegir_perfil((perfil + 1) % 3); t_estado = millis(); }
@@ -340,7 +377,8 @@ void loop() {
             break;
 
         case ESPERA_VUELTA:
-            if (b == CORTO) cambiar(ciclo_carga(dosis_g) ? LISTO : (estado == ERROR_ATASCO ? ERROR_ATASCO : REPOSO));
+            if (b == CORTO && v < VBAT_MIN) { avisar_naranja(2); cambiar(REPOSO); }
+            else if (b == CORTO) cambiar(ciclo_carga(dosis_g) ? LISTO : (estado == ERROR_ATASCO ? ERROR_ATASCO : REPOSO));
             else if (b == LARGO || millis() - t_estado > ESPERA_VUELTA_MAX_MS) cambiar(REPOSO);
             break;
 

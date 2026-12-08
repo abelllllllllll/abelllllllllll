@@ -12,6 +12,18 @@
 > **Estado:** se revisó que el código no tenga errores de sintaxis, pero **todavía no se compiló
 > con el núcleo ESP32 real ni se probó en una placa**. Puede necesitar ajustes menores.
 
+## Simulador
+
+`simulador/` compila **este mismo firmware** en la computadora con motores, botón, tapa, tolva y batería
+virtuales, y prueba **21 escenarios** (ciclo normal, tapa abierta, atascos, tolva vacía, batería baja, etc.).
+
+```
+python3 firmware/simulador/correr.py        # agrega --log para ver todo lo que imprime el equipo
+```
+
+Encontró y se corrigieron **4 errores**: el rotor trabado se daba por limpio, la tolva vacía se daba por
+cargada, con batería justa se apagaba el driver del rotor, y la calibración no andaba desde "listo".
+
 ## Qué hace
 
 - Máquina de estados: reposo → limpieza → esperar que des vuelta el mate → carga → listo.
@@ -21,7 +33,9 @@
 - **Seguridad**: no limpia con la tapa abierta y frena el rotor si se abre (además del corte por hardware).
 - **Atascos**: si el sinfín deja de girar, retrocede media vuelta y reintenta 3 veces; si el rotor se frena, cambia de sentido.
 - **Dosis por vueltas** (encoder), con antigoteo al final.
-- **Batería**: no arranca por debajo de 6,6 V y avisa por debajo de 7,0 V.
+- **Batería**: no limpia por debajo de 7,1 V (para que el driver del rotor no se apague), no carga por debajo de 6,6 V y avisa por debajo de 7,3 V.
+- **Tolva vacía**: sin yerba el sinfín gira más rápido; si pasa el 10 % de su velocidad con carga, frena y avisa.
+- **Rotor bloqueado**: 3 tramos seguidos sin girar = error.
 - **Sueño profundo** después de 2 minutos sin uso; el botón lo despierta.
 
 ## Valores a medir y ajustar

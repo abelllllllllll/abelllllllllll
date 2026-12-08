@@ -46,6 +46,13 @@ USB-C ──► Cargador 2S (5 V → 8,4 V) ──► BMS 2S ──► 2×18650 
 
 Si un motor gira al revés, **invertí sus dos cables** (no hace falta tocar el programa).
 
+### Motor vibrador de la tolva
+
+Va **en paralelo con el N20**, en las salidas AO1/AO2 del TB6612, con un **diodo 1N5819** en serie
+(solo vibra cuando el sinfín carga, no cuando retrocede) y una **resistencia de 33 Ω** (es de 3 V).
+No necesita pines del ESP32 ni cambios en el programa. Se pega con epoxi en el hueco redondo del costado
+del tubo del sinfín, debajo de la entrada.
+
 ## Antes de enchufar
 
 1. Con el multímetro, ajustá el MP1584 a **5,0 V** sin nada conectado.

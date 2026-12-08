@@ -15,15 +15,20 @@ Lo que dice "necesita prueba real" no se puede cerrar desde la computadora.
 - [x] **Tolva con paredes a 60°**, para que la yerba baje sola.
 - [x] Rebajes para 4 patas de silicona.
 - [x] **Simulaciones con 14 mates, 9 yerbas y 8 estados de la yerba** ([simulaciones.md](simulaciones.md)).
-- [x] **Paleta media** (85 mm), **limpieza de 20 s**, **limpieza larga de 40 s** y **3 tamaños de dosis**.
+- [x] **Limpieza de 20 s**, **limpieza larga de 40 s** y **3 tamaños de dosis**.
+- [x] **Paletas recalculadas**: TPU 95A de 2 mm, alcance 54 mm, 4 largos (50, 65, 80 y 100 mm).
+- [x] **Simulador del firmware** (21 escenarios) y **4 errores corregidos**.
+- [x] **Simulaciones físicas**: paletas, vuelco, temperatura, batería y resistencia.
+- [x] **Rejilla del cajón**, **drenaje** del piso y salida de cables de la columna elevada.
+- [x] **Motor vibrador** en la entrada de la tolva (para yerbas finas).
+- [x] **Banco de limpieza** y **pieza de prueba de tolerancias**.
+- [x] **Laminado con PrusaSlicer** (gramos y horas de cada pieza) y **plan de fabricación**.
 
 ## Diseño (se puede hacer sin imprimir)
 
 | # | Pendiente | Por qué importa |
 |---|---|---|
 | 1 | **Encastres entre piezas**: techo-carcasa (pestañas o tornillos), tolva-cuello (traba de un cuarto de vuelta) | Hoy apoyan sueltos |
-| 2 | **Cajón estanco con rejilla**: hoy tiene la ranura abierta abajo | El mate lavado deja hasta 40 ml de agua por ciclo |
-| 2b | **Agitador en la tolva** | Las yerbas finas (uruguaya, chimarrão) hacen puente |
 | 2c | **Versión alta y ancha** (`H`, `nicho_ancho`) | Torpedo, uruguayo de boca ancha y guampa no entran |
 | 3 | **Tapa de limpieza con bisagra** en vez de suelta | Más cómodo y no se pierde |
 | 4 | **Esquema eléctrico y placa (PCB) propia** en KiCad | Reemplaza la placa perforada y los módulos sueltos |

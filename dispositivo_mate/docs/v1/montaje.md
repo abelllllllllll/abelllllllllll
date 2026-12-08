@@ -15,7 +15,8 @@ STL en [`mecanica/stl_v1/`](../../mecanica/stl_v1/), ya orientados para imprimir
 | `tapa_tolva` | PETG negro | 20 % | No | |
 | `asiento` | PETG natural | 30 % | No | |
 | `cubo_rotor` | PETG natural | 100 % | No | Lleva un prisionero M3 |
-| `paleta_larga` ×3, `paleta_media` ×3, `paleta_corta` ×3 | **TPU 85-95A** | 100 % | No | Acostadas. Larga: camionero. Media: imperial, acero. Corta: calabazas, vidrio, cerámica |
+| `paleta_mini`, `paleta_corta`, `paleta_media`, `paleta_larga` (×3 cada una) | **TPU 95A** | 100 % | No | Acostadas, 2 mm de espesor. Ver qué largo va con cada mate abajo |
+| `rejilla_cajon` | PETG | 20 % | No | Va dentro del cajón: deja la yerba arriba del agua |
 | `columna_motor` | PETG natural | 30 % | No | |
 | `cajon` | PETG negro | 15 % | No | El frente queda al ras de la carcasa |
 | `plato` | PETG natural | 30 % | No | |
@@ -34,16 +35,19 @@ Todas las piezas que tocan yerba van en **PETG natural (sin pigmento)**. Igual, 
 
 ## 3. Estación de limpieza (izquierda)
 
+**Qué paleta usar:** mini (50 mm) para calabaza chica, palo santo, cerámica, silicona y plástico; corta (65 mm) para calabaza mediana, madera y vidrio; media (80 mm) para imperial y acero; larga (100 mm) para camionero. Se cambian sacando el cubo del eje.
+
 1. Meté el motor **JGA25-370** en la `columna_motor`, con el eje hacia arriba, y atornillalo por arriba (2 × M3 × 6).
 2. Pasá los cables por la ranura de atrás de la columna y atornillá la columna al piso (3 × M3).
 3. Encastrá las 3 **paletas** en el `cubo_rotor` y metelo en el eje. Apretá el prisionero M3 contra la cara plana.
 4. Apoyá el `asiento` sobre las 4 repisas. Tiene que quedar **centrado con el rotor** y sin tocarlo.
-5. Meté el `cajon` por el frente: la ranura en U rodea la columna.
+5. Poné la `rejilla_cajon` dentro del `cajon` y metelo por el frente: la ranura en U rodea la columna.
 6. Pegá el imán Ø6 × 3 en el hueco de la `tapa_limpieza` (queda del lado de atrás).
 7. En el soporte que trae el `techo_izq` (atrás de la boca): pegá el **sensor Hall** en su ranura y atornillá el **microinterruptor** con 2 tornillos M2. Con la tapa puesta, el micro tiene que hacer clic. Los cables bajan a la torre por la muesca de arriba de la pared.
 
 ## 4. Estación de carga (derecha)
 
+0. Pegá el **motor vibrador** con epoxi en el hueco redondo del costado del tubo y pasá sus cables por la ranura.
 1. Meté el `sinfin_v1` en el tubo del `dosificador` por el lado de la brida.
 2. Pasá un tornillo M3 por el agujero del extremo de atrás: se enrosca en el sinfín y hace de eje. No lo aprietes.
 3. Atornillá el **N20** a la brida con el soporte del banco de prueba (`mecanica/stl/soporte_motor.stl`).
