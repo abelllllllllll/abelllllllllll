@@ -1,0 +1,1183 @@
+{
+ "nodes": [
+  {
+   "id": "analizar",
+   "kind": "module",
+   "file": "analizar.py",
+   "lines": 78,
+   "doc": "ANALIZADOR DE DATOS"
+  },
+  {
+   "id": "analizar.analizar_archivo",
+   "kind": "function",
+   "module": "analizar",
+   "name": "analizar_archivo",
+   "line": 29,
+   "doc": "Analiza un archivo y regresa la ruta de su reporte.",
+   "args": [
+    "ruta"
+   ]
+  },
+  {
+   "id": "analizar.buscar_archivos",
+   "kind": "function",
+   "module": "analizar",
+   "name": "buscar_archivos",
+   "line": 52,
+   "doc": "Todos los archivos de datos que hay en la carpeta datos/.",
+   "args": []
+  },
+  {
+   "id": "analizar.main",
+   "kind": "function",
+   "module": "analizar",
+   "name": "main",
+   "line": 60,
+   "doc": "",
+   "args": []
+  },
+  {
+   "id": "config",
+   "kind": "module",
+   "file": "config.py",
+   "lines": 52,
+   "doc": "CONFIGURACIÓN"
+  },
+  {
+   "id": "config.CARPETA_BASE",
+   "kind": "setting",
+   "name": "CARPETA_BASE",
+   "line": 12,
+   "value": "Path(__file__).parent"
+  },
+  {
+   "id": "config.CARPETA_DATOS",
+   "kind": "setting",
+   "name": "CARPETA_DATOS",
+   "line": 13,
+   "value": "CARPETA_BASE / 'datos'"
+  },
+  {
+   "id": "config.CARPETA_RESULTADOS",
+   "kind": "setting",
+   "name": "CARPETA_RESULTADOS",
+   "line": 14,
+   "value": "CARPETA_BASE / 'resultados'"
+  },
+  {
+   "id": "config.EXTENSIONES_VALIDAS",
+   "kind": "setting",
+   "name": "EXTENSIONES_VALIDAS",
+   "line": 17,
+   "value": "['.csv', '.xlsx', '.xls']"
+  },
+  {
+   "id": "config.QUITAR_DUPLICADOS",
+   "kind": "setting",
+   "name": "QUITAR_DUPLICADOS",
+   "line": 21,
+   "value": "True"
+  },
+  {
+   "id": "config.PORCENTAJE_PARA_CONVERTIR",
+   "kind": "setting",
+   "name": "PORCENTAJE_PARA_CONVERTIR",
+   "line": 25,
+   "value": "0.8"
+  },
+  {
+   "id": "config.TOP_VALORES",
+   "kind": "setting",
+   "name": "TOP_VALORES",
+   "line": 29,
+   "value": "5"
+  },
+  {
+   "id": "config.UMBRAL_CORRELACION",
+   "kind": "setting",
+   "name": "UMBRAL_CORRELACION",
+   "line": 32,
+   "value": "0.5"
+  },
+  {
+   "id": "config.MAX_GRAFICAS_POR_TIPO",
+   "kind": "setting",
+   "name": "MAX_GRAFICAS_POR_TIPO",
+   "line": 36,
+   "value": "6"
+  },
+  {
+   "id": "config.MAX_CATEGORIAS_PARA_GRAFICAR",
+   "kind": "setting",
+   "name": "MAX_CATEGORIAS_PARA_GRAFICAR",
+   "line": 40,
+   "value": "30"
+  },
+  {
+   "id": "config.PALABRAS_PARA_PROMEDIAR",
+   "kind": "setting",
+   "name": "PALABRAS_PARA_PROMEDIAR",
+   "line": 45,
+   "value": "['precio', 'promedio', 'tasa', 'porcentaje', 'pct', '%', 'edad', 'temperatura', "
+  },
+  {
+   "id": "config.COLOR_PRINCIPAL",
+   "kind": "setting",
+   "name": "COLOR_PRINCIPAL",
+   "line": 51,
+   "value": "'#4C72B0'"
+  },
+  {
+   "id": "config.COLOR_SECUNDARIO",
+   "kind": "setting",
+   "name": "COLOR_SECUNDARIO",
+   "line": 52,
+   "value": "'#DD8452'"
+  },
+  {
+   "id": "crear_datos_ejemplo",
+   "kind": "module",
+   "file": "crear_datos_ejemplo.py",
+   "lines": 58,
+   "doc": "DATOS DE EJEMPLO"
+  },
+  {
+   "id": "crear_datos_ejemplo.crear_filas",
+   "kind": "function",
+   "module": "crear_datos_ejemplo",
+   "name": "crear_filas",
+   "line": 30,
+   "doc": "",
+   "args": [
+    "cantidad"
+   ]
+  },
+  {
+   "id": "crear_datos_ejemplo.main",
+   "kind": "function",
+   "module": "crear_datos_ejemplo",
+   "name": "main",
+   "line": 49,
+   "doc": "",
+   "args": []
+  },
+  {
+   "id": "herramientas.__init__",
+   "kind": "module",
+   "file": "herramientas/__init__.py",
+   "lines": 9,
+   "doc": "Herramientas del análisis. Cada archivo hace UNA sola cosa:"
+  },
+  {
+   "id": "herramientas.cargar",
+   "kind": "module",
+   "file": "herramientas/cargar.py",
+   "lines": 49,
+   "doc": "PASO 1: CARGAR"
+  },
+  {
+   "id": "herramientas.cargar.cargar",
+   "kind": "function",
+   "module": "herramientas.cargar",
+   "name": "cargar",
+   "line": 13,
+   "doc": "Lee el archivo y regresa la tabla.",
+   "args": [
+    "ruta"
+   ]
+  },
+  {
+   "id": "herramientas.cargar._cargar_csv",
+   "kind": "function",
+   "module": "herramientas.cargar",
+   "name": "_cargar_csv",
+   "line": 37,
+   "doc": "Los CSV pueden venir separados por coma, punto y coma o tabulador,",
+   "args": [
+    "ruta"
+   ]
+  },
+  {
+   "id": "herramientas.graficar",
+   "kind": "module",
+   "file": "herramientas/graficar.py",
+   "lines": 112,
+   "doc": "PASO 4: GRAFICAR"
+  },
+  {
+   "id": "herramientas.graficar.graficar",
+   "kind": "function",
+   "module": "herramientas.graficar",
+   "name": "graficar",
+   "line": 25,
+   "doc": "Crea todas las gráficas. Regresa una lista de (título, nombre_de_archivo).",
+   "args": [
+    "tabla",
+    "tipos",
+    "carpeta"
+   ]
+  },
+  {
+   "id": "herramientas.graficar.histogramas",
+   "kind": "function",
+   "module": "herramientas.graficar",
+   "name": "histogramas",
+   "line": 36,
+   "doc": "",
+   "args": [
+    "tabla",
+    "columnas",
+    "carpeta"
+   ]
+  },
+  {
+   "id": "herramientas.graficar.barras",
+   "kind": "function",
+   "module": "herramientas.graficar",
+   "name": "barras",
+   "line": 48,
+   "doc": "",
+   "args": [
+    "tabla",
+    "columnas",
+    "carpeta"
+   ]
+  },
+  {
+   "id": "herramientas.graficar.linea_de_tiempo",
+   "kind": "function",
+   "module": "herramientas.graficar",
+   "name": "linea_de_tiempo",
+   "line": 60,
+   "doc": "",
+   "args": [
+    "tabla",
+    "fechas",
+    "numeros",
+    "carpeta"
+   ]
+  },
+  {
+   "id": "herramientas.graficar._se_promedia",
+   "kind": "function",
+   "module": "herramientas.graficar",
+   "name": "_se_promedia",
+   "line": 80,
+   "doc": "True si en esta columna sumar no tiene sentido (precios, edades, %...).",
+   "args": [
+    "columna"
+   ]
+  },
+  {
+   "id": "herramientas.graficar.mapa_correlacion",
+   "kind": "function",
+   "module": "herramientas.graficar",
+   "name": "mapa_correlacion",
+   "line": 86,
+   "doc": "",
+   "args": [
+    "tabla",
+    "numeros",
+    "carpeta"
+   ]
+  },
+  {
+   "id": "herramientas.graficar._guardar",
+   "kind": "function",
+   "module": "herramientas.graficar",
+   "name": "_guardar",
+   "line": 102,
+   "doc": "",
+   "args": [
+    "fig",
+    "carpeta",
+    "nombre",
+    "titulo"
+   ]
+  },
+  {
+   "id": "herramientas.graficar._nombre_seguro",
+   "kind": "function",
+   "module": "herramientas.graficar",
+   "name": "_nombre_seguro",
+   "line": 110,
+   "doc": "Convierte un texto en un nombre de archivo sin espacios ni símbolos raros.",
+   "args": [
+    "texto"
+   ]
+  },
+  {
+   "id": "herramientas.limpiar",
+   "kind": "module",
+   "file": "herramientas/limpiar.py",
+   "lines": 80,
+   "doc": "PASO 2: LIMPIAR"
+  },
+  {
+   "id": "herramientas.limpiar.limpiar",
+   "kind": "function",
+   "module": "herramientas.limpiar",
+   "name": "limpiar",
+   "line": 17,
+   "doc": "Regresa la tabla limpia y una lista de notas con lo que se hizo.",
+   "args": [
+    "tabla"
+   ]
+  },
+  {
+   "id": "herramientas.limpiar._intentar_convertir",
+   "kind": "function",
+   "module": "herramientas.limpiar",
+   "name": "_intentar_convertir",
+   "line": 57,
+   "doc": "Prueba convertir una columna de texto a número y luego a fecha.",
+   "args": [
+    "columna"
+   ]
+  },
+  {
+   "id": "herramientas.reporte",
+   "kind": "module",
+   "file": "herramientas/reporte.py",
+   "lines": 82,
+   "doc": "PASO 5: REPORTE"
+  },
+  {
+   "id": "herramientas.reporte.escribir_reporte",
+   "kind": "function",
+   "module": "herramientas.reporte",
+   "name": "escribir_reporte",
+   "line": 16,
+   "doc": "",
+   "args": [
+    "nombre",
+    "resumen",
+    "notas",
+    "graficas",
+    "carpeta"
+   ]
+  },
+  {
+   "id": "herramientas.reporte._lista",
+   "kind": "function",
+   "module": "herramientas.reporte",
+   "name": "_lista",
+   "line": 74,
+   "doc": "",
+   "args": [
+    "columnas"
+   ]
+  },
+  {
+   "id": "herramientas.reporte._tabla_markdown",
+   "kind": "function",
+   "module": "herramientas.reporte",
+   "name": "_tabla_markdown",
+   "line": 78,
+   "doc": "",
+   "args": [
+    "df"
+   ]
+  },
+  {
+   "id": "herramientas.resumir",
+   "kind": "module",
+   "file": "herramientas/resumir.py",
+   "lines": 147,
+   "doc": "PASO 3: RESUMIR"
+  },
+  {
+   "id": "herramientas.resumir.tipos_de_columnas",
+   "kind": "function",
+   "module": "herramientas.resumir",
+   "name": "tipos_de_columnas",
+   "line": 13,
+   "doc": "Separa las columnas en números, textos y fechas.",
+   "args": [
+    "tabla"
+   ]
+  },
+  {
+   "id": "herramientas.resumir.resumir",
+   "kind": "function",
+   "module": "herramientas.resumir",
+   "name": "resumir",
+   "line": 22,
+   "doc": "Regresa un diccionario con todo el resumen del análisis.",
+   "args": [
+    "tabla"
+   ]
+  },
+  {
+   "id": "herramientas.resumir._celdas_vacias",
+   "kind": "function",
+   "module": "herramientas.resumir",
+   "name": "_celdas_vacias",
+   "line": 44,
+   "doc": "Cuántas celdas vacías tiene cada columna (solo las que tienen).",
+   "args": [
+    "tabla"
+   ]
+  },
+  {
+   "id": "herramientas.resumir._resumen_numeros",
+   "kind": "function",
+   "module": "herramientas.resumir",
+   "name": "_resumen_numeros",
+   "line": 51,
+   "doc": "",
+   "args": [
+    "tabla",
+    "columnas"
+   ]
+  },
+  {
+   "id": "herramientas.resumir._resumen_textos",
+   "kind": "function",
+   "module": "herramientas.resumir",
+   "name": "_resumen_textos",
+   "line": 59,
+   "doc": "",
+   "args": [
+    "tabla",
+    "columnas"
+   ]
+  },
+  {
+   "id": "herramientas.resumir._resumen_fechas",
+   "kind": "function",
+   "module": "herramientas.resumir",
+   "name": "_resumen_fechas",
+   "line": 70,
+   "doc": "",
+   "args": [
+    "tabla",
+    "columnas"
+   ]
+  },
+  {
+   "id": "herramientas.resumir._correlaciones",
+   "kind": "function",
+   "module": "herramientas.resumir",
+   "name": "_correlaciones",
+   "line": 84,
+   "doc": "Pares de columnas numéricas que se mueven juntas.",
+   "args": [
+    "tabla",
+    "columnas"
+   ]
+  },
+  {
+   "id": "herramientas.resumir._hallazgos",
+   "kind": "function",
+   "module": "herramientas.resumir",
+   "name": "_hallazgos",
+   "line": 102,
+   "doc": "",
+   "args": [
+    "tabla",
+    "resumen"
+   ]
+  },
+  {
+   "id": "herramientas.resumir._n",
+   "kind": "function",
+   "module": "herramientas.resumir",
+   "name": "_n",
+   "line": 141,
+   "doc": "Formatea un número de forma legible: 1234.5 -> 1,234.5",
+   "args": [
+    "valor"
+   ]
+  },
+  {
+   "id": "pandas",
+   "kind": "library"
+  },
+  {
+   "id": "random",
+   "kind": "library"
+  },
+  {
+   "id": "matplotlib",
+   "kind": "library"
+  },
+  {
+   "id": "sys",
+   "kind": "library"
+  },
+  {
+   "id": "matplotlib.pyplot",
+   "kind": "library"
+  },
+  {
+   "id": "pathlib",
+   "kind": "library"
+  },
+  {
+   "id": "datetime",
+   "kind": "library"
+  },
+  {
+   "id": "warnings",
+   "kind": "library"
+  },
+  {
+   "id": "file:datos",
+   "kind": "file",
+   "name": "datos/*.csv · .xlsx · .xls"
+  },
+  {
+   "id": "file:png",
+   "kind": "file",
+   "name": "resultados/…/graficas/*.png"
+  },
+  {
+   "id": "file:md",
+   "kind": "file",
+   "name": "resultados/…/REPORTE.md"
+  }
+ ],
+ "edges": [
+  {
+   "source": "analizar",
+   "target": "analizar.analizar_archivo",
+   "rel": "defines"
+  },
+  {
+   "source": "analizar",
+   "target": "analizar.buscar_archivos",
+   "rel": "defines"
+  },
+  {
+   "source": "analizar",
+   "target": "analizar.main",
+   "rel": "calls"
+  },
+  {
+   "source": "analizar",
+   "target": "analizar.main",
+   "rel": "defines"
+  },
+  {
+   "source": "analizar",
+   "target": "config",
+   "rel": "imports"
+  },
+  {
+   "source": "analizar",
+   "target": "herramientas.cargar",
+   "rel": "imports"
+  },
+  {
+   "source": "analizar",
+   "target": "herramientas.graficar",
+   "rel": "imports"
+  },
+  {
+   "source": "analizar",
+   "target": "herramientas.limpiar",
+   "rel": "imports"
+  },
+  {
+   "source": "analizar",
+   "target": "herramientas.reporte",
+   "rel": "imports"
+  },
+  {
+   "source": "analizar",
+   "target": "herramientas.resumir",
+   "rel": "imports"
+  },
+  {
+   "source": "analizar",
+   "target": "pathlib",
+   "rel": "imports"
+  },
+  {
+   "source": "analizar",
+   "target": "sys",
+   "rel": "imports"
+  },
+  {
+   "source": "analizar.analizar_archivo",
+   "target": "config.CARPETA_BASE",
+   "rel": "reads"
+  },
+  {
+   "source": "analizar.analizar_archivo",
+   "target": "config.CARPETA_RESULTADOS",
+   "rel": "reads"
+  },
+  {
+   "source": "analizar.analizar_archivo",
+   "target": "herramientas.cargar.cargar",
+   "rel": "calls"
+  },
+  {
+   "source": "analizar.analizar_archivo",
+   "target": "herramientas.graficar.graficar",
+   "rel": "calls"
+  },
+  {
+   "source": "analizar.analizar_archivo",
+   "target": "herramientas.limpiar.limpiar",
+   "rel": "calls"
+  },
+  {
+   "source": "analizar.analizar_archivo",
+   "target": "herramientas.reporte.escribir_reporte",
+   "rel": "calls"
+  },
+  {
+   "source": "analizar.analizar_archivo",
+   "target": "herramientas.resumir.resumir",
+   "rel": "calls"
+  },
+  {
+   "source": "analizar.buscar_archivos",
+   "target": "config.CARPETA_DATOS",
+   "rel": "reads"
+  },
+  {
+   "source": "analizar.buscar_archivos",
+   "target": "config.EXTENSIONES_VALIDAS",
+   "rel": "reads"
+  },
+  {
+   "source": "analizar.main",
+   "target": "analizar.analizar_archivo",
+   "rel": "calls"
+  },
+  {
+   "source": "analizar.main",
+   "target": "analizar.buscar_archivos",
+   "rel": "calls"
+  },
+  {
+   "source": "analizar.main",
+   "target": "config.CARPETA_DATOS",
+   "rel": "reads"
+  },
+  {
+   "source": "config",
+   "target": "config.CARPETA_BASE",
+   "rel": "defines"
+  },
+  {
+   "source": "config",
+   "target": "config.CARPETA_DATOS",
+   "rel": "defines"
+  },
+  {
+   "source": "config",
+   "target": "config.CARPETA_RESULTADOS",
+   "rel": "defines"
+  },
+  {
+   "source": "config",
+   "target": "config.COLOR_PRINCIPAL",
+   "rel": "defines"
+  },
+  {
+   "source": "config",
+   "target": "config.COLOR_SECUNDARIO",
+   "rel": "defines"
+  },
+  {
+   "source": "config",
+   "target": "config.EXTENSIONES_VALIDAS",
+   "rel": "defines"
+  },
+  {
+   "source": "config",
+   "target": "config.MAX_CATEGORIAS_PARA_GRAFICAR",
+   "rel": "defines"
+  },
+  {
+   "source": "config",
+   "target": "config.MAX_GRAFICAS_POR_TIPO",
+   "rel": "defines"
+  },
+  {
+   "source": "config",
+   "target": "config.PALABRAS_PARA_PROMEDIAR",
+   "rel": "defines"
+  },
+  {
+   "source": "config",
+   "target": "config.PORCENTAJE_PARA_CONVERTIR",
+   "rel": "defines"
+  },
+  {
+   "source": "config",
+   "target": "config.QUITAR_DUPLICADOS",
+   "rel": "defines"
+  },
+  {
+   "source": "config",
+   "target": "config.TOP_VALORES",
+   "rel": "defines"
+  },
+  {
+   "source": "config",
+   "target": "config.UMBRAL_CORRELACION",
+   "rel": "defines"
+  },
+  {
+   "source": "config",
+   "target": "pathlib",
+   "rel": "imports"
+  },
+  {
+   "source": "crear_datos_ejemplo",
+   "target": "config",
+   "rel": "imports"
+  },
+  {
+   "source": "crear_datos_ejemplo",
+   "target": "crear_datos_ejemplo.crear_filas",
+   "rel": "defines"
+  },
+  {
+   "source": "crear_datos_ejemplo",
+   "target": "crear_datos_ejemplo.main",
+   "rel": "calls"
+  },
+  {
+   "source": "crear_datos_ejemplo",
+   "target": "crear_datos_ejemplo.main",
+   "rel": "defines"
+  },
+  {
+   "source": "crear_datos_ejemplo",
+   "target": "datetime",
+   "rel": "imports"
+  },
+  {
+   "source": "crear_datos_ejemplo",
+   "target": "random",
+   "rel": "imports"
+  },
+  {
+   "source": "crear_datos_ejemplo.main",
+   "target": "config.CARPETA_DATOS",
+   "rel": "reads"
+  },
+  {
+   "source": "crear_datos_ejemplo.main",
+   "target": "crear_datos_ejemplo.crear_filas",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.cargar",
+   "target": "herramientas.cargar._cargar_csv",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.cargar",
+   "target": "herramientas.cargar.cargar",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.cargar",
+   "target": "pandas",
+   "rel": "imports"
+  },
+  {
+   "source": "herramientas.cargar",
+   "target": "pathlib",
+   "rel": "imports"
+  },
+  {
+   "source": "herramientas.cargar.cargar",
+   "target": "herramientas.cargar._cargar_csv",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.graficar",
+   "target": "config",
+   "rel": "imports"
+  },
+  {
+   "source": "herramientas.graficar",
+   "target": "herramientas.graficar._guardar",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.graficar",
+   "target": "herramientas.graficar._nombre_seguro",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.graficar",
+   "target": "herramientas.graficar._se_promedia",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.graficar",
+   "target": "herramientas.graficar.barras",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.graficar",
+   "target": "herramientas.graficar.graficar",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.graficar",
+   "target": "herramientas.graficar.histogramas",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.graficar",
+   "target": "herramientas.graficar.linea_de_tiempo",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.graficar",
+   "target": "herramientas.graficar.mapa_correlacion",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.graficar",
+   "target": "matplotlib",
+   "rel": "imports"
+  },
+  {
+   "source": "herramientas.graficar",
+   "target": "matplotlib.pyplot",
+   "rel": "imports"
+  },
+  {
+   "source": "herramientas.graficar",
+   "target": "pandas",
+   "rel": "imports"
+  },
+  {
+   "source": "herramientas.graficar",
+   "target": "pathlib",
+   "rel": "imports"
+  },
+  {
+   "source": "herramientas.graficar._guardar",
+   "target": "herramientas.graficar._nombre_seguro",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.graficar._se_promedia",
+   "target": "config.PALABRAS_PARA_PROMEDIAR",
+   "rel": "reads"
+  },
+  {
+   "source": "herramientas.graficar.barras",
+   "target": "config.COLOR_PRINCIPAL",
+   "rel": "reads"
+  },
+  {
+   "source": "herramientas.graficar.barras",
+   "target": "config.MAX_CATEGORIAS_PARA_GRAFICAR",
+   "rel": "reads"
+  },
+  {
+   "source": "herramientas.graficar.barras",
+   "target": "config.MAX_GRAFICAS_POR_TIPO",
+   "rel": "reads"
+  },
+  {
+   "source": "herramientas.graficar.barras",
+   "target": "herramientas.graficar._guardar",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.graficar.graficar",
+   "target": "herramientas.graficar.barras",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.graficar.graficar",
+   "target": "herramientas.graficar.histogramas",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.graficar.graficar",
+   "target": "herramientas.graficar.linea_de_tiempo",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.graficar.graficar",
+   "target": "herramientas.graficar.mapa_correlacion",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.graficar.histogramas",
+   "target": "config.COLOR_PRINCIPAL",
+   "rel": "reads"
+  },
+  {
+   "source": "herramientas.graficar.histogramas",
+   "target": "config.COLOR_SECUNDARIO",
+   "rel": "reads"
+  },
+  {
+   "source": "herramientas.graficar.histogramas",
+   "target": "config.MAX_GRAFICAS_POR_TIPO",
+   "rel": "reads"
+  },
+  {
+   "source": "herramientas.graficar.histogramas",
+   "target": "herramientas.graficar._guardar",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.graficar.linea_de_tiempo",
+   "target": "config.COLOR_PRINCIPAL",
+   "rel": "reads"
+  },
+  {
+   "source": "herramientas.graficar.linea_de_tiempo",
+   "target": "config.MAX_GRAFICAS_POR_TIPO",
+   "rel": "reads"
+  },
+  {
+   "source": "herramientas.graficar.linea_de_tiempo",
+   "target": "herramientas.graficar._guardar",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.graficar.linea_de_tiempo",
+   "target": "herramientas.graficar._se_promedia",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.graficar.mapa_correlacion",
+   "target": "herramientas.graficar._guardar",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.limpiar",
+   "target": "config",
+   "rel": "imports"
+  },
+  {
+   "source": "herramientas.limpiar",
+   "target": "herramientas.limpiar._intentar_convertir",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.limpiar",
+   "target": "herramientas.limpiar.limpiar",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.limpiar",
+   "target": "pandas",
+   "rel": "imports"
+  },
+  {
+   "source": "herramientas.limpiar",
+   "target": "warnings",
+   "rel": "imports"
+  },
+  {
+   "source": "herramientas.limpiar._intentar_convertir",
+   "target": "config.PORCENTAJE_PARA_CONVERTIR",
+   "rel": "reads"
+  },
+  {
+   "source": "herramientas.limpiar.limpiar",
+   "target": "config.QUITAR_DUPLICADOS",
+   "rel": "reads"
+  },
+  {
+   "source": "herramientas.limpiar.limpiar",
+   "target": "herramientas.limpiar._intentar_convertir",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.reporte",
+   "target": "datetime",
+   "rel": "imports"
+  },
+  {
+   "source": "herramientas.reporte",
+   "target": "herramientas.reporte._lista",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.reporte",
+   "target": "herramientas.reporte._tabla_markdown",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.reporte",
+   "target": "herramientas.reporte.escribir_reporte",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.reporte",
+   "target": "herramientas.resumir",
+   "rel": "imports"
+  },
+  {
+   "source": "herramientas.reporte",
+   "target": "pandas",
+   "rel": "imports"
+  },
+  {
+   "source": "herramientas.reporte",
+   "target": "pathlib",
+   "rel": "imports"
+  },
+  {
+   "source": "herramientas.reporte._tabla_markdown",
+   "target": "herramientas.resumir._n",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.reporte.escribir_reporte",
+   "target": "herramientas.reporte._lista",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.reporte.escribir_reporte",
+   "target": "herramientas.reporte._tabla_markdown",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.resumir",
+   "target": "config",
+   "rel": "imports"
+  },
+  {
+   "source": "herramientas.resumir",
+   "target": "herramientas.resumir._celdas_vacias",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.resumir",
+   "target": "herramientas.resumir._correlaciones",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.resumir",
+   "target": "herramientas.resumir._hallazgos",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.resumir",
+   "target": "herramientas.resumir._n",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.resumir",
+   "target": "herramientas.resumir._resumen_fechas",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.resumir",
+   "target": "herramientas.resumir._resumen_numeros",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.resumir",
+   "target": "herramientas.resumir._resumen_textos",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.resumir",
+   "target": "herramientas.resumir.resumir",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.resumir",
+   "target": "herramientas.resumir.tipos_de_columnas",
+   "rel": "defines"
+  },
+  {
+   "source": "herramientas.resumir",
+   "target": "pandas",
+   "rel": "imports"
+  },
+  {
+   "source": "herramientas.resumir._correlaciones",
+   "target": "config.UMBRAL_CORRELACION",
+   "rel": "reads"
+  },
+  {
+   "source": "herramientas.resumir._hallazgos",
+   "target": "herramientas.resumir._n",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.resumir._resumen_textos",
+   "target": "config.TOP_VALORES",
+   "rel": "reads"
+  },
+  {
+   "source": "herramientas.resumir.resumir",
+   "target": "herramientas.resumir._celdas_vacias",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.resumir.resumir",
+   "target": "herramientas.resumir._correlaciones",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.resumir.resumir",
+   "target": "herramientas.resumir._hallazgos",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.resumir.resumir",
+   "target": "herramientas.resumir._resumen_fechas",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.resumir.resumir",
+   "target": "herramientas.resumir._resumen_numeros",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.resumir.resumir",
+   "target": "herramientas.resumir._resumen_textos",
+   "rel": "calls"
+  },
+  {
+   "source": "herramientas.resumir.resumir",
+   "target": "herramientas.resumir.tipos_de_columnas",
+   "rel": "calls"
+  },
+  {
+   "source": "crear_datos_ejemplo.main",
+   "target": "file:datos",
+   "rel": "writes"
+  },
+  {
+   "source": "analizar.buscar_archivos",
+   "target": "file:datos",
+   "rel": "lists"
+  },
+  {
+   "source": "herramientas.cargar.cargar",
+   "target": "file:datos",
+   "rel": "reads file"
+  },
+  {
+   "source": "herramientas.graficar._guardar",
+   "target": "file:png",
+   "rel": "writes"
+  },
+  {
+   "source": "herramientas.reporte.escribir_reporte",
+   "target": "file:md",
+   "rel": "writes"
+  },
+  {
+   "source": "analizar.analizar_archivo",
+   "target": "herramientas.graficar.graficar",
+   "rel": "passes resumen[\"tipos\"]"
+  }
+ ]
+}
