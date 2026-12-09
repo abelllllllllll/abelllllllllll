@@ -1,187 +1,544 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grafo del analizador</title>
-<meta name="claude:search" content="Mapa interactivo del código de un analizador de datos en Python: módulos, funciones, llamadas entre ellas y los ajustes de config que lee cada una. Se hace clic en un nodo para ver quién lo llama, a quién llama y qué ajustes usa. Parecido a un grafo de dependencias o un mapa de arquitectura de software.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<title>graphify - graphify-out/graph.html</title>
+<script src="https://unpkg.com/vis-network@9.1.6/standalone/umd/vis-network.min.js"
+        integrity="sha384-Ux6phic9PEHJ38YtrijhkzyJ8yQlH8i/+buBR8s3mAZOJrP1gwyvAcIYl3GWtpX1"
+        crossorigin="anonymous"></script>
 <style>
-/* VOICE: a transit authority's network map for code — calm, exact, ruled.
-   IDEA: the codebase as a line map: five stations in a row, one train (analizar_archivo) calling at each.
-   PICTURE: the full call graph, laid out in pipeline lanes, with config settings as the depot below.
-   COLOUR and TYPE: deep green ground up top, white map, lime-white highlight, coral only for the one smell; Inter Tight + Inter.
-   LAYOUT: finding across the top, wide map, ruled figure row, then detail panel and findings. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#10201c,#e7efe9);--mute:light-dark(#5b6b66,#93a59f);--line:light-dark(#d5dedb,#29403a);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--box:light-dark(#f3f7f5,#15251f);--acc:light-dark(#00463c,#9fd9a8)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
-.top{background:var(--green);color:#fff;padding-bottom:28px}
-.wrap{max-width:1240px;margin:0 auto}
-h1{font:700 clamp(30px,4.4vw,48px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 14px;text-wrap:balance;max-width:22ch}
-h2{font:700 26px/1.15 "Inter Tight",Inter,sans-serif;margin:0 0 12px}
-.lede{max-width:68ch;color:var(--lime);margin:0}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border-top:1px solid #ffffff40;margin-top:26px}
-.figs div{padding:12px 14px 0 0}.figs b{display:block;font:700 30px/1 "Inter Tight",sans-serif}.figs span{font-size:13px;color:var(--lime)}
-.mapband{padding-top:22px;padding-bottom:10px}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.tools label{display:flex;gap:6px;align-items:center;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
-.tools input{accent-color:var(--green);width:16px;height:16px}
-.tools button{font:500 14px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--box);color:var(--ink);cursor:pointer}
-.tools button:focus-visible,.tools label:focus-within,.node:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-.hint{font-size:13px;color:var(--mute);margin-left:auto}
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-svg#map{display:block;width:100%;min-width:980px;height:auto;font-family:Inter,sans-serif}
-.lanehead{font:600 13px Inter;fill:var(--mute)}.lanename{font:700 15px "Inter Tight";fill:var(--ink)}
-.node rect{fill:var(--box);stroke:var(--line);stroke-width:1}.node text{font-size:12.5px;fill:var(--ink);pointer-events:none}
-.node{cursor:pointer;transition:opacity .15s}.node.pub text{font-weight:600}
-.node.file rect{fill:none;stroke-dasharray:4 3}.node.setting rect{rx:14}.node.setting text{font:500 11.5px ui-monospace,Menlo,monospace}
-.node.sel rect{fill:var(--green);stroke:var(--green)}.node.sel text{fill:#fff}
-.node.near rect{stroke:var(--acc);stroke-width:2}
-.dim .node:not(.sel):not(.near){opacity:.22}
-.e{fill:none;stroke:var(--mute);stroke-width:1.3;opacity:.55;transition:opacity .15s}
-.e.reads{stroke-dasharray:2 3;opacity:.3}.e.file{stroke-dasharray:5 3}
-.e.smell{stroke:var(--coral);stroke-width:2;opacity:1}
-.dim .e{opacity:.06}.dim .e.hot{opacity:1;stroke:var(--acc);stroke-width:2}.dim .e.smell.hot{stroke:var(--coral)}
-.hide-reads .e.reads,.hide-files .e.file,.hide-files .node.file{display:none}
-.hide-reads:not(.dim) .node.setting{opacity:.55}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:10px}
-.legend i{display:inline-block;width:26px;border-top:2px solid var(--mute);vertical-align:middle;margin-right:6px}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px)}
-@media(max-width:860px){.cols{grid-template-columns:1fr}}
-#detail{border-top:3px solid var(--green);padding-top:14px}
-#detail .k{font-size:13px;color:var(--mute);margin:12px 0 2px}
-#detail code,.find code{font:13px ui-monospace,Menlo,monospace;background:var(--box);padding:1px 5px;border-radius:4px}
-#detail ul{margin:0;padding-left:18px}
-.find ol{padding-left:20px;margin:0}.find li{margin-bottom:12px;max-width:70ch}
-.find li.warn::marker{color:var(--coral);font-weight:700}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-space:nowrap}
-footer{font-size:13px;color:var(--mute)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.hint{margin-left:0}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
-
-<header class="band top"><div class="wrap">
-<h1>Un solo tren recorre las cinco estaciones: <code style="font-size:.8em;background:none;color:var(--lime)">analizar_archivo</code></h1>
-<p class="lede">Mapa de <b>analisis_datos/</b> sacado del código (AST de Python). Las cinco herramientas no se llaman entre sí; todo pasa por una función central, y los ajustes viven en <code style="background:none;color:#fff">config.py</code>. Hay un solo cruce raro entre módulos, marcado en coral.</p>
-<div class="figs" id="figs"></div>
-</div></header>
-
-<section class="band mapband"><div class="wrap">
-<div class="tools">
-<label><input type="checkbox" id="tReads" checked> Lecturas de config</label>
-<label><input type="checkbox" id="tFiles" checked> Archivos de datos</label>
-<button id="reset" type="button">Limpiar selección</button>
-<span class="hint">Toca un nodo para ver quién lo llama y qué usa.</span>
+  :root {
+    --bg: #0f0f1a; --panel: #1a1a2e; --border: #2a2a4e; --input-border: #3a3a5e;
+    --text: #e0e0e0; --text-2: #aaa; --text-3: #ccc; --muted: #555; --count: #666;
+    --neighbor-border: #333; --node-label: #ffffff;
+  }
+  [data-theme="light"] {
+    --bg: #ffffff; --panel: #f8f9fa; --border: #d9dee5; --input-border: #c3cad4;
+    --text: #222222; --text-2: #666666; --text-3: #333333; --muted: #888888; --count: #777777;
+    --neighbor-border: #ccc; --node-label: #222222;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; display: flex; height: 100vh; overflow: hidden; }
+  #graph { flex: 1; }
+  #sidebar { width: 280px; background: var(--panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+  #search-wrap { padding: 12px; border-bottom: 1px solid var(--border); }
+  #search { width: 100%; background: var(--bg); border: 1px solid var(--input-border); color: var(--text); padding: 7px 10px; border-radius: 6px; font-size: 13px; outline: none; }
+  #search:focus { border-color: #4E79A7; }
+  #search-results { max-height: 140px; overflow-y: auto; padding: 4px 12px; border-bottom: 1px solid var(--border); display: none; }
+  .search-item { padding: 4px 6px; cursor: pointer; border-radius: 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .search-item:hover { background: var(--border); }
+  #info-panel { padding: 14px; border-bottom: 1px solid var(--border); min-height: 140px; }
+  #info-panel h3 { font-size: 13px; color: var(--text-2); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  #info-content { font-size: 13px; color: var(--text-3); line-height: 1.6; }
+  #info-content .field { margin-bottom: 5px; }
+  #info-content .field b { color: var(--text); }
+  #info-content .empty { color: var(--muted); font-style: italic; }
+  .neighbor-link { display: block; padding: 2px 6px; margin: 2px 0; border-radius: 3px; cursor: pointer; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid var(--neighbor-border); }
+  .neighbor-link:hover { background: var(--border); }
+  #neighbors-list { max-height: 160px; overflow-y: auto; margin-top: 4px; }
+  #legend-wrap { flex: 1; overflow-y: auto; padding: 12px; }
+  #legend-wrap h3 { font-size: 13px; color: var(--text-2); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .legend-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; border-radius: 4px; font-size: 12px; }
+  .legend-item:hover { background: var(--border); padding-left: 4px; }
+  .legend-item.dimmed { opacity: 0.35; }
+  .legend-grip { cursor: grab; color: inherit; background: transparent; border: 0; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .legend-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .legend-count { color: var(--count); font-size: 11px; }
+  #stats { padding: 10px 14px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
+  #legend-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 4px 0; }
+  #legend-controls label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; color: var(--text-2); user-select: none; }
+  #legend-controls label:hover { color: var(--text); }
+  .legend-cb, #select-all-cb, #hulls-cb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; border: 1.5px solid var(--input-border); border-radius: 3px; background: var(--bg); cursor: pointer; position: relative; flex-shrink: 0; }
+  .legend-cb:checked, #select-all-cb:checked, #hulls-cb:checked { background: #4E79A7; border-color: #4E79A7; }
+  .legend-cb:checked::after, #select-all-cb:checked::after, #hulls-cb:checked::after { content: ''; position: absolute; left: 3.5px; top: 1px; width: 4px; height: 7px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  #select-all-cb:indeterminate { background: #4E79A7; border-color: #4E79A7; }
+  #select-all-cb:indeterminate::after { content: ''; position: absolute; left: 2px; top: 5px; width: 8px; height: 2px; background: #fff; border: none; transform: none; }
+  #theme-wrap { display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  #theme-wrap button { flex: 1; background: var(--bg); color: var(--text-2); border: 1px solid var(--input-border); border-radius: 4px; padding: 3px 0; font-size: 11px; cursor: pointer; }
+  #theme-wrap button:hover { color: var(--text); }
+  #theme-wrap button[aria-pressed="true"] { background: #4E79A7; border-color: #4E79A7; color: #fff; }
+</style>
+<script id="graphify-theme-init">
+// Apply the saved theme before first paint (#3894). No saved choice keeps the
+// historical dark look; "system" follows prefers-color-scheme.
+(function () {
+  var pref = null;
+  try { pref = localStorage.getItem('graphify-theme'); } catch (e) {}
+  var t = pref === 'light' ? 'light'
+    : pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light'
+    : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+</head>
+<body>
+<div id="graph"></div>
+<div id="sidebar">
+  <div id="theme-wrap" role="group" aria-label="Theme">
+    <button type="button" data-theme-choice="light">Light</button>
+    <button type="button" data-theme-choice="dark">Dark</button>
+    <button type="button" data-theme-choice="system">System</button>
+  </div>
+  <div id="search-wrap">
+    <input id="search" type="text" placeholder="Search nodes..." autocomplete="off">
+    <div id="search-results"></div>
+  </div>
+  <div id="info-panel">
+    <h3>Node Info</h3>
+    <div id="info-content"><span class="empty">Click a node to inspect it</span></div>
+  </div>
+  <div id="legend-wrap">
+    <h3>Communities</h3>
+    <div id="legend-controls">
+      <label><input type="checkbox" id="select-all-cb" checked onchange="toggleAllCommunities(!this.checked)">Select All</label>
+    </div>
+    <div id="legend"></div>
+  </div>
+  <div id="stats">79 nodes &middot; 144 edges &middot; 8 communities</div>
 </div>
-<div class="scroll"><svg id="map" role="img" aria-label="Grafo de llamadas: analizar_archivo llama a cargar, limpiar, resumir, graficar y escribir_reporte; cada herramienta tiene funciones internas y lee ajustes de config."></svg></div>
-<div class="legend"><span><i></i>llama a</span><span><i style="border-top-style:dotted"></i>lee ajuste</span><span><i style="border-top-style:dashed"></i>lee / escribe archivo</span><span><i style="border-color:var(--coral)"></i>importa algo privado de otro módulo</span></div>
-</div></section>
-
-<section class="band" style="padding-top:20px"><div class="wrap cols">
-<div id="detail"><h2>Elige un nodo</h2><p style="color:var(--mute)">El panel muestra su archivo y línea, la descripción del docstring, quién lo llama, a quién llama y qué ajustes lee.</p></div>
-<div class="find"><h2>Lo que dice el grafo</h2><ol id="finds"></ol></div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap cols">
-<div><h2>Ajustes de config.py</h2><table class="stack"><thead><tr><th>Ajuste</th><th>Valor</th><th>Lo leen</th></tr></thead><tbody id="cfg"></tbody></table></div>
-<div><h2>Módulos</h2><table class="stack"><thead><tr><th>Módulo</th><th>Qué hace</th><th class="n">Líneas</th><th class="n">Funciones</th></tr></thead><tbody id="mods"></tbody></table>
-<p style="font-size:14px;color:var(--mute)">Librerías externas: <span id="libs"></span>.</p></div>
-</div></section>
-
-<footer class="band" style="padding-top:0"><div class="wrap">Generado desde el código en la rama actual; datos en <code>graphify-out/graph.json</code>. Las flechas de archivos y el paso de <code>resumen["tipos"]</code> se agregaron a mano leyendo el código; lo demás sale del AST.</div></footer>
-
 <script>
-{
-const G={"nodes": [{"id": "analizar", "kind": "module", "file": "analizar.py", "lines": 78, "doc": "ANALIZADOR DE DATOS"}, {"id": "analizar.analizar_archivo", "kind": "function", "module": "analizar", "name": "analizar_archivo", "line": 29, "doc": "Analiza un archivo y regresa la ruta de su reporte.", "args": ["ruta"]}, {"id": "analizar.buscar_archivos", "kind": "function", "module": "analizar", "name": "buscar_archivos", "line": 52, "doc": "Todos los archivos de datos que hay en la carpeta datos/.", "args": []}, {"id": "analizar.main", "kind": "function", "module": "analizar", "name": "main", "line": 60, "doc": "", "args": []}, {"id": "config", "kind": "module", "file": "config.py", "lines": 52, "doc": "CONFIGURACIÓN"}, {"id": "config.CARPETA_BASE", "kind": "setting", "name": "CARPETA_BASE", "line": 12, "value": "Path(__file__).parent"}, {"id": "config.CARPETA_DATOS", "kind": "setting", "name": "CARPETA_DATOS", "line": 13, "value": "CARPETA_BASE / 'datos'"}, {"id": "config.CARPETA_RESULTADOS", "kind": "setting", "name": "CARPETA_RESULTADOS", "line": 14, "value": "CARPETA_BASE / 'resultados'"}, {"id": "config.EXTENSIONES_VALIDAS", "kind": "setting", "name": "EXTENSIONES_VALIDAS", "line": 17, "value": "['.csv', '.xlsx', '.xls']"}, {"id": "config.QUITAR_DUPLICADOS", "kind": "setting", "name": "QUITAR_DUPLICADOS", "line": 21, "value": "True"}, {"id": "config.PORCENTAJE_PARA_CONVERTIR", "kind": "setting", "name": "PORCENTAJE_PARA_CONVERTIR", "line": 25, "value": "0.8"}, {"id": "config.TOP_VALORES", "kind": "setting", "name": "TOP_VALORES", "line": 29, "value": "5"}, {"id": "config.UMBRAL_CORRELACION", "kind": "setting", "name": "UMBRAL_CORRELACION", "line": 32, "value": "0.5"}, {"id": "config.MAX_GRAFICAS_POR_TIPO", "kind": "setting", "name": "MAX_GRAFICAS_POR_TIPO", "line": 36, "value": "6"}, {"id": "config.MAX_CATEGORIAS_PARA_GRAFICAR", "kind": "setting", "name": "MAX_CATEGORIAS_PARA_GRAFICAR", "line": 40, "value": "30"}, {"id": "config.PALABRAS_PARA_PROMEDIAR", "kind": "setting", "name": "PALABRAS_PARA_PROMEDIAR", "line": 45, "value": "['precio', 'promedio', 'tasa', 'porcentaje', 'pct', '%', 'edad', 'temperatura', "}, {"id": "config.COLOR_PRINCIPAL", "kind": "setting", "name": "COLOR_PRINCIPAL", "line": 51, "value": "'#4C72B0'"}, {"id": "config.COLOR_SECUNDARIO", "kind": "setting", "name": "COLOR_SECUNDARIO", "line": 52, "value": "'#DD8452'"}, {"id": "crear_datos_ejemplo", "kind": "module", "file": "crear_datos_ejemplo.py", "lines": 58, "doc": "DATOS DE EJEMPLO"}, {"id": "crear_datos_ejemplo.crear_filas", "kind": "function", "module": "crear_datos_ejemplo", "name": "crear_filas", "line": 30, "doc": "", "args": ["cantidad"]}, {"id": "crear_datos_ejemplo.main", "kind": "function", "module": "crear_datos_ejemplo", "name": "main", "line": 49, "doc": "", "args": []}, {"id": "herramientas.__init__", "kind": "module", "file": "herramientas/__init__.py", "lines": 9, "doc": "Herramientas del análisis. Cada archivo hace UNA sola cosa:"}, {"id": "herramientas.cargar", "kind": "module", "file": "herramientas/cargar.py", "lines": 49, "doc": "PASO 1: CARGAR"}, {"id": "herramientas.cargar.cargar", "kind": "function", "module": "herramientas.cargar", "name": "cargar", "line": 13, "doc": "Lee el archivo y regresa la tabla.", "args": ["ruta"]}, {"id": "herramientas.cargar._cargar_csv", "kind": "function", "module": "herramientas.cargar", "name": "_cargar_csv", "line": 37, "doc": "Los CSV pueden venir separados por coma, punto y coma o tabulador,", "args": ["ruta"]}, {"id": "herramientas.graficar", "kind": "module", "file": "herramientas/graficar.py", "lines": 112, "doc": "PASO 4: GRAFICAR"}, {"id": "herramientas.graficar.graficar", "kind": "function", "module": "herramientas.graficar", "name": "graficar", "line": 25, "doc": "Crea todas las gráficas. Regresa una lista de (título, nombre_de_archivo).", "args": ["tabla", "tipos", "carpeta"]}, {"id": "herramientas.graficar.histogramas", "kind": "function", "module": "herramientas.graficar", "name": "histogramas", "line": 36, "doc": "", "args": ["tabla", "columnas", "carpeta"]}, {"id": "herramientas.graficar.barras", "kind": "function", "module": "herramientas.graficar", "name": "barras", "line": 48, "doc": "", "args": ["tabla", "columnas", "carpeta"]}, {"id": "herramientas.graficar.linea_de_tiempo", "kind": "function", "module": "herramientas.graficar", "name": "linea_de_tiempo", "line": 60, "doc": "", "args": ["tabla", "fechas", "numeros", "carpeta"]}, {"id": "herramientas.graficar._se_promedia", "kind": "function", "module": "herramientas.graficar", "name": "_se_promedia", "line": 80, "doc": "True si en esta columna sumar no tiene sentido (precios, edades, %...).", "args": ["columna"]}, {"id": "herramientas.graficar.mapa_correlacion", "kind": "function", "module": "herramientas.graficar", "name": "mapa_correlacion", "line": 86, "doc": "", "args": ["tabla", "numeros", "carpeta"]}, {"id": "herramientas.graficar._guardar", "kind": "function", "module": "herramientas.graficar", "name": "_guardar", "line": 102, "doc": "", "args": ["fig", "carpeta", "nombre", "titulo"]}, {"id": "herramientas.graficar._nombre_seguro", "kind": "function", "module": "herramientas.graficar", "name": "_nombre_seguro", "line": 110, "doc": "Convierte un texto en un nombre de archivo sin espacios ni símbolos raros.", "args": ["texto"]}, {"id": "herramientas.limpiar", "kind": "module", "file": "herramientas/limpiar.py", "lines": 80, "doc": "PASO 2: LIMPIAR"}, {"id": "herramientas.limpiar.limpiar", "kind": "function", "module": "herramientas.limpiar", "name": "limpiar", "line": 17, "doc": "Regresa la tabla limpia y una lista de notas con lo que se hizo.", "args": ["tabla"]}, {"id": "herramientas.limpiar._intentar_convertir", "kind": "function", "module": "herramientas.limpiar", "name": "_intentar_convertir", "line": 57, "doc": "Prueba convertir una columna de texto a número y luego a fecha.", "args": ["columna"]}, {"id": "herramientas.reporte", "kind": "module", "file": "herramientas/reporte.py", "lines": 82, "doc": "PASO 5: REPORTE"}, {"id": "herramientas.reporte.escribir_reporte", "kind": "function", "module": "herramientas.reporte", "name": "escribir_reporte", "line": 16, "doc": "", "args": ["nombre", "resumen", "notas", "graficas", "carpeta"]}, {"id": "herramientas.reporte._lista", "kind": "function", "module": "herramientas.reporte", "name": "_lista", "line": 74, "doc": "", "args": ["columnas"]}, {"id": "herramientas.reporte._tabla_markdown", "kind": "function", "module": "herramientas.reporte", "name": "_tabla_markdown", "line": 78, "doc": "", "args": ["df"]}, {"id": "herramientas.resumir", "kind": "module", "file": "herramientas/resumir.py", "lines": 147, "doc": "PASO 3: RESUMIR"}, {"id": "herramientas.resumir.tipos_de_columnas", "kind": "function", "module": "herramientas.resumir", "name": "tipos_de_columnas", "line": 13, "doc": "Separa las columnas en números, textos y fechas.", "args": ["tabla"]}, {"id": "herramientas.resumir.resumir", "kind": "function", "module": "herramientas.resumir", "name": "resumir", "line": 22, "doc": "Regresa un diccionario con todo el resumen del análisis.", "args": ["tabla"]}, {"id": "herramientas.resumir._celdas_vacias", "kind": "function", "module": "herramientas.resumir", "name": "_celdas_vacias", "line": 44, "doc": "Cuántas celdas vacías tiene cada columna (solo las que tienen).", "args": ["tabla"]}, {"id": "herramientas.resumir._resumen_numeros", "kind": "function", "module": "herramientas.resumir", "name": "_resumen_numeros", "line": 51, "doc": "", "args": ["tabla", "columnas"]}, {"id": "herramientas.resumir._resumen_textos", "kind": "function", "module": "herramientas.resumir", "name": "_resumen_textos", "line": 59, "doc": "", "args": ["tabla", "columnas"]}, {"id": "herramientas.resumir._resumen_fechas", "kind": "function", "module": "herramientas.resumir", "name": "_resumen_fechas", "line": 70, "doc": "", "args": ["tabla", "columnas"]}, {"id": "herramientas.resumir._correlaciones", "kind": "function", "module": "herramientas.resumir", "name": "_correlaciones", "line": 84, "doc": "Pares de columnas numéricas que se mueven juntas.", "args": ["tabla", "columnas"]}, {"id": "herramientas.resumir._hallazgos", "kind": "function", "module": "herramientas.resumir", "name": "_hallazgos", "line": 102, "doc": "", "args": ["tabla", "resumen"]}, {"id": "herramientas.resumir._n", "kind": "function", "module": "herramientas.resumir", "name": "_n", "line": 141, "doc": "Formatea un número de forma legible: 1234.5 -> 1,234.5", "args": ["valor"]}, {"id": "pandas", "kind": "library"}, {"id": "random", "kind": "library"}, {"id": "matplotlib", "kind": "library"}, {"id": "sys", "kind": "library"}, {"id": "matplotlib.pyplot", "kind": "library"}, {"id": "pathlib", "kind": "library"}, {"id": "datetime", "kind": "library"}, {"id": "warnings", "kind": "library"}, {"id": "file:datos", "kind": "file", "name": "datos/*.csv · .xlsx · .xls"}, {"id": "file:png", "kind": "file", "name": "resultados/…/graficas/*.png"}, {"id": "file:md", "kind": "file", "name": "resultados/…/REPORTE.md"}], "edges": [{"source": "analizar", "target": "analizar.analizar_archivo", "rel": "defines"}, {"source": "analizar", "target": "analizar.buscar_archivos", "rel": "defines"}, {"source": "analizar", "target": "analizar.main", "rel": "calls"}, {"source": "analizar", "target": "analizar.main", "rel": "defines"}, {"source": "analizar", "target": "config", "rel": "imports"}, {"source": "analizar", "target": "herramientas.cargar", "rel": "imports"}, {"source": "analizar", "target": "herramientas.graficar", "rel": "imports"}, {"source": "analizar", "target": "herramientas.limpiar", "rel": "imports"}, {"source": "analizar", "target": "herramientas.reporte", "rel": "imports"}, {"source": "analizar", "target": "herramientas.resumir", "rel": "imports"}, {"source": "analizar", "target": "pathlib", "rel": "imports"}, {"source": "analizar", "target": "sys", "rel": "imports"}, {"source": "analizar.analizar_archivo", "target": "config.CARPETA_BASE", "rel": "reads"}, {"source": "analizar.analizar_archivo", "target": "config.CARPETA_RESULTADOS", "rel": "reads"}, {"source": "analizar.analizar_archivo", "target": "herramientas.cargar.cargar", "rel": "calls"}, {"source": "analizar.analizar_archivo", "target": "herramientas.graficar.graficar", "rel": "calls"}, {"source": "analizar.analizar_archivo", "target": "herramientas.limpiar.limpiar", "rel": "calls"}, {"source": "analizar.analizar_archivo", "target": "herramientas.reporte.escribir_reporte", "rel": "calls"}, {"source": "analizar.analizar_archivo", "target": "herramientas.resumir.resumir", "rel": "calls"}, {"source": "analizar.buscar_archivos", "target": "config.CARPETA_DATOS", "rel": "reads"}, {"source": "analizar.buscar_archivos", "target": "config.EXTENSIONES_VALIDAS", "rel": "reads"}, {"source": "analizar.main", "target": "analizar.analizar_archivo", "rel": "calls"}, {"source": "analizar.main", "target": "analizar.buscar_archivos", "rel": "calls"}, {"source": "analizar.main", "target": "config.CARPETA_DATOS", "rel": "reads"}, {"source": "config", "target": "config.CARPETA_BASE", "rel": "defines"}, {"source": "config", "target": "config.CARPETA_DATOS", "rel": "defines"}, {"source": "config", "target": "config.CARPETA_RESULTADOS", "rel": "defines"}, {"source": "config", "target": "config.COLOR_PRINCIPAL", "rel": "defines"}, {"source": "config", "target": "config.COLOR_SECUNDARIO", "rel": "defines"}, {"source": "config", "target": "config.EXTENSIONES_VALIDAS", "rel": "defines"}, {"source": "config", "target": "config.MAX_CATEGORIAS_PARA_GRAFICAR", "rel": "defines"}, {"source": "config", "target": "config.MAX_GRAFICAS_POR_TIPO", "rel": "defines"}, {"source": "config", "target": "config.PALABRAS_PARA_PROMEDIAR", "rel": "defines"}, {"source": "config", "target": "config.PORCENTAJE_PARA_CONVERTIR", "rel": "defines"}, {"source": "config", "target": "config.QUITAR_DUPLICADOS", "rel": "defines"}, {"source": "config", "target": "config.TOP_VALORES", "rel": "defines"}, {"source": "config", "target": "config.UMBRAL_CORRELACION", "rel": "defines"}, {"source": "config", "target": "pathlib", "rel": "imports"}, {"source": "crear_datos_ejemplo", "target": "config", "rel": "imports"}, {"source": "crear_datos_ejemplo", "target": "crear_datos_ejemplo.crear_filas", "rel": "defines"}, {"source": "crear_datos_ejemplo", "target": "crear_datos_ejemplo.main", "rel": "calls"}, {"source": "crear_datos_ejemplo", "target": "crear_datos_ejemplo.main", "rel": "defines"}, {"source": "crear_datos_ejemplo", "target": "datetime", "rel": "imports"}, {"source": "crear_datos_ejemplo", "target": "random", "rel": "imports"}, {"source": "crear_datos_ejemplo.main", "target": "config.CARPETA_DATOS", "rel": "reads"}, {"source": "crear_datos_ejemplo.main", "target": "crear_datos_ejemplo.crear_filas", "rel": "calls"}, {"source": "herramientas.cargar", "target": "herramientas.cargar._cargar_csv", "rel": "defines"}, {"source": "herramientas.cargar", "target": "herramientas.cargar.cargar", "rel": "defines"}, {"source": "herramientas.cargar", "target": "pandas", "rel": "imports"}, {"source": "herramientas.cargar", "target": "pathlib", "rel": "imports"}, {"source": "herramientas.cargar.cargar", "target": "herramientas.cargar._cargar_csv", "rel": "calls"}, {"source": "herramientas.graficar", "target": "config", "rel": "imports"}, {"source": "herramientas.graficar", "target": "herramientas.graficar._guardar", "rel": "defines"}, {"source": "herramientas.graficar", "target": "herramientas.graficar._nombre_seguro", "rel": "defines"}, {"source": "herramientas.graficar", "target": "herramientas.graficar._se_promedia", "rel": "defines"}, {"source": "herramientas.graficar", "target": "herramientas.graficar.barras", "rel": "defines"}, {"source": "herramientas.graficar", "target": "herramientas.graficar.graficar", "rel": "defines"}, {"source": "herramientas.graficar", "target": "herramientas.graficar.histogramas", "rel": "defines"}, {"source": "herramientas.graficar", "target": "herramientas.graficar.linea_de_tiempo", "rel": "defines"}, {"source": "herramientas.graficar", "target": "herramientas.graficar.mapa_correlacion", "rel": "defines"}, {"source": "herramientas.graficar", "target": "matplotlib", "rel": "imports"}, {"source": "herramientas.graficar", "target": "matplotlib.pyplot", "rel": "imports"}, {"source": "herramientas.graficar", "target": "pandas", "rel": "imports"}, {"source": "herramientas.graficar", "target": "pathlib", "rel": "imports"}, {"source": "herramientas.graficar._guardar", "target": "herramientas.graficar._nombre_seguro", "rel": "calls"}, {"source": "herramientas.graficar._se_promedia", "target": "config.PALABRAS_PARA_PROMEDIAR", "rel": "reads"}, {"source": "herramientas.graficar.barras", "target": "config.COLOR_PRINCIPAL", "rel": "reads"}, {"source": "herramientas.graficar.barras", "target": "config.MAX_CATEGORIAS_PARA_GRAFICAR", "rel": "reads"}, {"source": "herramientas.graficar.barras", "target": "config.MAX_GRAFICAS_POR_TIPO", "rel": "reads"}, {"source": "herramientas.graficar.barras", "target": "herramientas.graficar._guardar", "rel": "calls"}, {"source": "herramientas.graficar.graficar", "target": "herramientas.graficar.barras", "rel": "calls"}, {"source": "herramientas.graficar.graficar", "target": "herramientas.graficar.histogramas", "rel": "calls"}, {"source": "herramientas.graficar.graficar", "target": "herramientas.graficar.linea_de_tiempo", "rel": "calls"}, {"source": "herramientas.graficar.graficar", "target": "herramientas.graficar.mapa_correlacion", "rel": "calls"}, {"source": "herramientas.graficar.histogramas", "target": "config.COLOR_PRINCIPAL", "rel": "reads"}, {"source": "herramientas.graficar.histogramas", "target": "config.COLOR_SECUNDARIO", "rel": "reads"}, {"source": "herramientas.graficar.histogramas", "target": "config.MAX_GRAFICAS_POR_TIPO", "rel": "reads"}, {"source": "herramientas.graficar.histogramas", "target": "herramientas.graficar._guardar", "rel": "calls"}, {"source": "herramientas.graficar.linea_de_tiempo", "target": "config.COLOR_PRINCIPAL", "rel": "reads"}, {"source": "herramientas.graficar.linea_de_tiempo", "target": "config.MAX_GRAFICAS_POR_TIPO", "rel": "reads"}, {"source": "herramientas.graficar.linea_de_tiempo", "target": "herramientas.graficar._guardar", "rel": "calls"}, {"source": "herramientas.graficar.linea_de_tiempo", "target": "herramientas.graficar._se_promedia", "rel": "calls"}, {"source": "herramientas.graficar.mapa_correlacion", "target": "herramientas.graficar._guardar", "rel": "calls"}, {"source": "herramientas.limpiar", "target": "config", "rel": "imports"}, {"source": "herramientas.limpiar", "target": "herramientas.limpiar._intentar_convertir", "rel": "defines"}, {"source": "herramientas.limpiar", "target": "herramientas.limpiar.limpiar", "rel": "defines"}, {"source": "herramientas.limpiar", "target": "pandas", "rel": "imports"}, {"source": "herramientas.limpiar", "target": "warnings", "rel": "imports"}, {"source": "herramientas.limpiar._intentar_convertir", "target": "config.PORCENTAJE_PARA_CONVERTIR", "rel": "reads"}, {"source": "herramientas.limpiar.limpiar", "target": "config.QUITAR_DUPLICADOS", "rel": "reads"}, {"source": "herramientas.limpiar.limpiar", "target": "herramientas.limpiar._intentar_convertir", "rel": "calls"}, {"source": "herramientas.reporte", "target": "datetime", "rel": "imports"}, {"source": "herramientas.reporte", "target": "herramientas.reporte._lista", "rel": "defines"}, {"source": "herramientas.reporte", "target": "herramientas.reporte._tabla_markdown", "rel": "defines"}, {"source": "herramientas.reporte", "target": "herramientas.reporte.escribir_reporte", "rel": "defines"}, {"source": "herramientas.reporte", "target": "herramientas.resumir", "rel": "imports"}, {"source": "herramientas.reporte", "target": "pandas", "rel": "imports"}, {"source": "herramientas.reporte", "target": "pathlib", "rel": "imports"}, {"source": "herramientas.reporte._tabla_markdown", "target": "herramientas.resumir._n", "rel": "calls"}, {"source": "herramientas.reporte.escribir_reporte", "target": "herramientas.reporte._lista", "rel": "calls"}, {"source": "herramientas.reporte.escribir_reporte", "target": "herramientas.reporte._tabla_markdown", "rel": "calls"}, {"source": "herramientas.resumir", "target": "config", "rel": "imports"}, {"source": "herramientas.resumir", "target": "herramientas.resumir._celdas_vacias", "rel": "defines"}, {"source": "herramientas.resumir", "target": "herramientas.resumir._correlaciones", "rel": "defines"}, {"source": "herramientas.resumir", "target": "herramientas.resumir._hallazgos", "rel": "defines"}, {"source": "herramientas.resumir", "target": "herramientas.resumir._n", "rel": "defines"}, {"source": "herramientas.resumir", "target": "herramientas.resumir._resumen_fechas", "rel": "defines"}, {"source": "herramientas.resumir", "target": "herramientas.resumir._resumen_numeros", "rel": "defines"}, {"source": "herramientas.resumir", "target": "herramientas.resumir._resumen_textos", "rel": "defines"}, {"source": "herramientas.resumir", "target": "herramientas.resumir.resumir", "rel": "defines"}, {"source": "herramientas.resumir", "target": "herramientas.resumir.tipos_de_columnas", "rel": "defines"}, {"source": "herramientas.resumir", "target": "pandas", "rel": "imports"}, {"source": "herramientas.resumir._correlaciones", "target": "config.UMBRAL_CORRELACION", "rel": "reads"}, {"source": "herramientas.resumir._hallazgos", "target": "herramientas.resumir._n", "rel": "calls"}, {"source": "herramientas.resumir._resumen_textos", "target": "config.TOP_VALORES", "rel": "reads"}, {"source": "herramientas.resumir.resumir", "target": "herramientas.resumir._celdas_vacias", "rel": "calls"}, {"source": "herramientas.resumir.resumir", "target": "herramientas.resumir._correlaciones", "rel": "calls"}, {"source": "herramientas.resumir.resumir", "target": "herramientas.resumir._hallazgos", "rel": "calls"}, {"source": "herramientas.resumir.resumir", "target": "herramientas.resumir._resumen_fechas", "rel": "calls"}, {"source": "herramientas.resumir.resumir", "target": "herramientas.resumir._resumen_numeros", "rel": "calls"}, {"source": "herramientas.resumir.resumir", "target": "herramientas.resumir._resumen_textos", "rel": "calls"}, {"source": "herramientas.resumir.resumir", "target": "herramientas.resumir.tipos_de_columnas", "rel": "calls"}, {"source": "crear_datos_ejemplo.main", "target": "file:datos", "rel": "writes"}, {"source": "analizar.buscar_archivos", "target": "file:datos", "rel": "lists"}, {"source": "herramientas.cargar.cargar", "target": "file:datos", "rel": "reads file"}, {"source": "herramientas.graficar._guardar", "target": "file:png", "rel": "writes"}, {"source": "herramientas.reporte.escribir_reporte", "target": "file:md", "rel": "writes"}, {"source": "analizar.analizar_archivo", "target": "herramientas.graficar.graficar", "rel": "passes resumen[\"tipos\"]"}]};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const N=Object.fromEntries(G.nodes.map(n=>[n.id,n]));
-const E=G.edges.filter(e=>e.rel!=='defines'&&e.rel!=='imports'&&N[e.target]&&N[e.source]&&N[e.source].kind!=='module');
-const short=id=>N[id]?.name||id.split('.').pop();
-const lanes=[
- {mod:['analizar','crear_datos_ejemplo'],step:'Entrada',name:'analizar.py',extra:['file:datos']},
- {mod:['herramientas.cargar'],step:'Paso 1',name:'cargar.py'},
- {mod:['herramientas.limpiar'],step:'Paso 2',name:'limpiar.py'},
- {mod:['herramientas.resumir'],step:'Paso 3',name:'resumir.py'},
- {mod:['herramientas.graficar'],step:'Paso 4',name:'graficar.py',extra:['file:png']},
- {mod:['herramientas.reporte'],step:'Paso 5',name:'reporte.py',extra:['file:md']}];
-const W=1200,LW=176,GAP=(W-40-LW*6)/5,BH=30,P={};
-lanes.forEach((l,i)=>{
- const x=20+i*(LW+GAP);l.x=x;let y=92;
- const fns=G.nodes.filter(n=>n.kind==='function'&&l.mod.includes(n.module));
- fns.forEach(n=>{P[n.id]={x,y,w:LW,h:BH};y+=BH+8});
- (l.extra||[]).forEach(id=>{y+=6;P[id]={x,y,w:LW,h:BH};y+=BH+8});
- l.bottom=y});
-const maxY=Math.max(...lanes.map(l=>l.bottom));
-const sets=G.nodes.filter(n=>n.kind==='setting');
-const SC=5,SW=(W-40-12*(SC-1))/SC,sy=maxY+58;
-sets.forEach((n,i)=>{P[n.id]={x:20+(i%SC)*(SW+12),y:sy+Math.floor(i/SC)*40,w:SW,h:28}});
-const H=sy+Math.ceil(sets.length/SC)*40+16;
-const svg=document.getElementById('map');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-const laneOf=id=>lanes.findIndex(l=>P[id]&&P[id].x===l.x);
-function path(e){
- const a=P[e.source],b=P[e.target];if(!a||!b)return'';
- if(N[e.target].kind==='setting'){const x1=a.x+a.w/2,y1=a.y+a.h,x2=b.x+b.w/2,y2=b.y;return`M${x1},${y1} C${x1},${y1+90} ${x2},${y2-90} ${x2},${y2}`}
- if(a.x===b.x){const x=a.x+(e.rel==='calls'?a.w:0),s=e.rel==='calls'?1:-1,y1=a.y+a.h/2,y2=b.y+b.h/2,k=s*(18+Math.abs(y2-y1)*.12);return`M${x},${y1} C${x+k},${y1} ${x+k},${y2} ${x},${y2}`}
- const fw=a.x<b.x,x1=fw?a.x+a.w:a.x,x2=fw?b.x:b.x+b.w,y1=a.y+a.h/2,y2=b.y+b.h/2,m=(x1+x2)/2;
- if(Math.abs(b.x-a.x)>LW+GAP+1)return`M${x1},${y1} C${x1+30},78 ${x2-30},78 ${x2},${y2}`;
- return`M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`}
-const cls=e=>e.rel==='reads'?'reads':(N[e.target].kind==='file'?'file':'')+(e.source==='herramientas.reporte._tabla_markdown'&&e.target==='herramientas.resumir._n'?' smell':'');
-const head=lanes.map(l=>`<text class="lanehead" x="${l.x}" y="34">${esc(l.step)}</text><text class="lanename" x="${l.x}" y="56">${esc(l.name)}</text><line x1="${l.x}" x2="${l.x+LW}" y1="68" y2="68" stroke="currentColor" opacity=".25"/>`).join('')
- +`<text class="lanehead" x="20" y="${sy-16}">config.py — ajustes que leen las funciones</text>`;
-const edges=E.map((e,i)=>`<path class="e ${cls(e)}" data-i="${i}" d="${path(e)}" marker-end="url(#ah)"/>`).join('');
-const nodes=Object.keys(P).map(id=>{const p=P[id],n=N[id],pub=n.kind==='function'&&!n.name.startsWith('_');
- let label=n.kind==='function'?n.name+'()':n.name;const max=Math.floor(p.w/7.1);if(label.length>max)label=label.slice(0,max-1)+'…';
- return`<g class="node ${n.kind}${pub?' pub':''}" data-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(n.name)}"><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6"/><text x="${p.x+10}" y="${p.y+p.h/2+4.5}">${esc(label)}</text></g>`}).join('');
-svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L8,4L0,8z" fill="currentColor" opacity=".6"/></marker></defs><g style="color:var(--mute)">${head}</g><g>${edges}</g><g>${nodes}</g>`;
-const paths=[...svg.querySelectorAll('.e')];
-const fnCount=G.nodes.filter(n=>n.kind==='function').length;
-const callN=E.filter(e=>e.rel==='calls').length,readN=E.filter(e=>e.rel==='reads').length;
-const loc=G.nodes.filter(n=>n.kind==='module'&&n.lines).reduce((s,n)=>s+n.lines,0);
-document.getElementById('figs').innerHTML=[[G.nodes.filter(n=>n.kind==='module'&&n.lines).length,'archivos .py'],[loc,'líneas de Python'],[fnCount,'funciones'],[callN,'llamadas internas'],[sets.length,'ajustes en config'],[readN,'lecturas de ajustes']].map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('');
-const into=id=>E.filter(e=>e.target===id),out=id=>E.filter(e=>e.source===id);
-const li=(arr,f)=>arr.length?'<ul>'+arr.map(e=>`<li><code>${esc(short(f(e)))}</code>${e.rel!=='calls'&&e.rel!=='reads'?' <span style="color:var(--mute)">('+esc(e.rel)+')</span>':''}</li>`).join('')+'</ul>':'<p style="margin:0;color:var(--mute)">—</p>';
-function select(id){
- const d=document.getElementById('detail');
- svg.classList.toggle('dim',!!id);
- svg.querySelectorAll('.node').forEach(g=>g.classList.remove('sel','near'));paths.forEach(p=>p.classList.remove('hot'));
- if(!id){d.innerHTML='<h2>Elige un nodo</h2><p style="color:var(--mute)">El panel muestra su archivo y línea, la descripción del docstring, quién lo llama, a quién llama y qué ajustes lee.</p>';return}
- const n=N[id];svg.querySelector(`.node[data-id="${CSS.escape(id)}"]`)?.classList.add('sel');
- E.forEach((e,i)=>{if(e.source===id||e.target===id){paths[i].classList.add('hot');const o=e.source===id?e.target:e.source;svg.querySelector(`.node[data-id="${CSS.escape(o)}"]`)?.classList.add('near')}});
- const where=n.kind==='function'?`${N[n.module].file}:${n.line}`:n.kind==='setting'?`config.py:${n.line}`:'carpeta de datos';
- let h=`<h2>${esc(n.kind==='function'?n.name+'()':n.name)}</h2><div><code>${esc(where)}</code></div>`;
- if(n.doc)h+=`<div class="k">Qué hace</div><div>${esc(n.doc)}</div>`;
- if(n.args)h+=`<div class="k">Recibe</div><div>${n.args.length?n.args.map(a=>`<code>${esc(a)}</code>`).join(' '):'nada'}</div>`;
- if(n.value)h+=`<div class="k">Valor</div><div><code>${esc(n.value)}</code></div>`;
- const ins=into(id),outs=out(id);
- h+=`<div class="k">${n.kind==='setting'?'Lo leen':n.kind==='file'?'Lo tocan':'Lo llaman'}</div>`+li(ins,e=>e.source);
- if(n.kind==='function'){h+=`<div class="k">Llama a</div>`+li(outs.filter(e=>e.rel!=='reads'),e=>e.target)+`<div class="k">Ajustes que lee</div>`+li(outs.filter(e=>e.rel==='reads'),e=>e.target)}
- d.innerHTML=h}
-svg.addEventListener('click',ev=>{const g=ev.target.closest('.node');select(g?g.dataset.id:null)});
-svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.node');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();select(g.dataset.id)}});
-document.getElementById('reset').onclick=()=>select(null);
-const tR=document.getElementById('tReads'),tF=document.getElementById('tFiles');
-const sync=()=>{svg.classList.toggle('hide-reads',!tR.checked);svg.classList.toggle('hide-files',!tF.checked)};
-tR.onchange=sync;tF.onchange=sync;
-document.getElementById('cfg').innerHTML=sets.map(s=>`<tr><td><code>${esc(s.name)}</code></td><td><code>${esc(s.value)}</code></td><td>${into(s.id).map(e=>esc(short(e.source))).join(', ')||'—'}</td></tr>`).join('');
-const mods=G.nodes.filter(n=>n.kind==='module'&&n.lines);
-document.getElementById('mods').innerHTML=mods.map(m=>`<tr><td><code>${esc(m.file)}</code></td><td>${esc(m.doc)}</td><td class="n">${m.lines}</td><td class="n">${G.nodes.filter(f=>f.module===m.id).length}</td></tr>`).join('');
-document.getElementById('libs').textContent=G.nodes.filter(n=>n.kind==='library').map(n=>n.id).sort().join(', ');
-const fanIn={};E.filter(e=>e.rel==='calls').forEach(e=>fanIn[e.target]=(fanIn[e.target]||0)+1);
-const top=Object.entries(fanIn).sort((a,b)=>b[1]-a[1])[0];
-document.getElementById('finds').innerHTML=[
- ['','<b>El flujo es una línea recta.</b> <code>analizar_archivo()</code> llama a los cinco pasos en orden; ninguna herramienta llama a otra herramienta. Si algo falla en un paso, el error se queda en ese archivo.'],
- ['warn','<b>Un cruce entre módulos:</b> <code>reporte.py</code> importa <code>_n()</code> de <code>resumir.py</code>. El guion bajo dice “privada”, pero la usan dos archivos. Conviene moverla a un archivo común (por ejemplo <code>herramientas/formato.py</code>) o quitarle el guion bajo.'],
- ['','<b>Los tipos de columna viajan dentro del resumen.</b> <code>tipos_de_columnas()</code> corre en el paso 3 y <code>graficar()</code> los recibe como <code>resumen["tipos"]</code>. Si cambias esa clave, el paso 4 se rompe.'],
- ['',`<b>La función más usada es <code>${esc(short(top[0]))}()</code></b> (${top[1]} llamadas): todas las gráficas pasan por ahí para guardarse.`],
- ['',`<b>Nada sobra.</b> Las ${fnCount} funciones tienen quien las llame (las dos <code>main()</code> se llaman al ejecutar el archivo) y los ${sets.length} ajustes de config se leen en algún lado. <code>cargar.py</code> es el único paso que no lee ningún ajuste.`],
- ['','<b>Ajustes que tocan varias cosas:</b> <code>COLOR_PRINCIPAL</code>, <code>MAX_GRAFICAS_POR_TIPO</code> y <code>CARPETA_DATOS</code> los leen 3 funciones cada uno; cambiarlos afecta más de una parte.']
-].map(([c,t])=>`<li class="${c}">${t}</li>`).join('');
-sync();
+
+function enableLegendReordering(legend) {
+  const rows = Array.from(legend.children);
+  const key = 'graphify-legend-order:' + location.pathname;
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(saved)) {
+      const remaining = new Map(rows.map(row => [row.dataset.community, row]));
+      for (const id of saved) {
+        if (remaining.has(id)) { legend.append(remaining.get(id)); remaining.delete(id); }
+      }
+      for (const row of remaining.values()) legend.append(row);
+    }
+  } catch (_) { /* Storage is optional for local HTML files. */ }
+  function move(row, before) {
+    legend.insertBefore(row, before);
+    const ids = Array.from(legend.children, item => item.dataset.community);
+    try { localStorage.setItem(key, JSON.stringify(ids)); } catch (_) {}
+  }
+  let dragged = null;
+  for (const row of rows) {
+    const grip = document.createElement('button');
+    grip.type = 'button';
+    grip.className = 'legend-grip';
+    grip.title = 'Drag to reorder, or use the up and down arrow keys';
+    grip.setAttribute('aria-label', 'Move ' + row.querySelector('.legend-label').textContent);
+    grip.textContent = '↕';
+    grip.draggable = true;
+    grip.addEventListener('click', event => event.stopPropagation());
+    grip.addEventListener('keydown', event => {
+      const up = event.key === 'ArrowUp', down = event.key === 'ArrowDown';
+      if (!up && !down) return;
+      event.preventDefault();
+      if (up && row.previousElementSibling) move(row, row.previousElementSibling);
+      if (down && row.nextElementSibling) move(row, row.nextElementSibling.nextElementSibling);
+      grip.focus();
+    });
+    grip.addEventListener('dragstart', event => {
+      dragged = row;
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', row.dataset.community);
+    });
+    grip.addEventListener('dragend', () => { dragged = null; });
+    row.addEventListener('dragover', event => { if (dragged) event.preventDefault(); });
+    row.addEventListener('drop', event => {
+      if (!dragged || dragged === row) return;
+      event.preventDefault();
+      const rect = row.getBoundingClientRect();
+      move(dragged, event.clientY < rect.top + rect.height / 2 ? row : row.nextElementSibling);
+      dragged = null;
+    });
+    row.prepend(grip);
+  }
 }
+
+const RAW_NODES = [{"id": "analisis_datos_herramientas_cargar_cargar", "label": "cargar()", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 24.1, "font": {"size": 12, "color": "#ffffff"}, "title": "cargar()", "community": 3, "community_name": "Paso 1: Cargar", "source_file": "analisis_datos/herramientas/cargar.py", "file_type": "code", "degree": 8}, {"id": "analisis_datos_herramientas_cargar_cargar_csv", "label": "_cargar_csv()", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 20.6, "font": {"size": 12, "color": "#ffffff"}, "title": "_cargar_csv()", "community": 3, "community_name": "Paso 1: Cargar", "source_file": "analisis_datos/herramientas/cargar.py", "file_type": "code", "degree": 6}, {"id": "analisis_datos_analizar_analizar_archivo", "label": "analizar_archivo()", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 25.9, "font": {"size": 12, "color": "#ffffff"}, "title": "analizar_archivo()", "community": 2, "community_name": "Entrada: analizar.py", "source_file": "analisis_datos/analizar.py", "file_type": "code", "degree": 9}, {"id": "analisis_datos_herramientas_reporte_escribir_reporte", "label": "escribir_reporte()", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 20.6, "font": {"size": 12, "color": "#ffffff"}, "title": "escribir_reporte()", "community": 5, "community_name": "Paso 5: Reporte", "source_file": "analisis_datos/herramientas/reporte.py", "file_type": "code", "degree": 6}, {"id": "analisis_datos_herramientas_resumir_celdas_vacias", "label": "_celdas_vacias()", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 15.3, "font": {"size": 12, "color": "#ffffff"}, "title": "_celdas_vacias()", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "analisis_datos/herramientas/resumir.py", "file_type": "code", "degree": 3}, {"id": "analisis_datos_herramientas_resumir_correlaciones", "label": "_correlaciones()", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 17.1, "font": {"size": 12, "color": "#ffffff"}, "title": "_correlaciones()", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "analisis_datos/herramientas/resumir.py", "file_type": "code", "degree": 4}, {"id": "analisis_datos_herramientas_resumir_hallazgos", "label": "_hallazgos()", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 15.3, "font": {"size": 12, "color": "#ffffff"}, "title": "_hallazgos()", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "analisis_datos/herramientas/resumir.py", "file_type": "code", "degree": 3}, {"id": "analisis_datos_herramientas_resumir_n", "label": "_n()", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 20.6, "font": {"size": 12, "color": "#ffffff"}, "title": "_n()", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "analisis_datos/herramientas/resumir.py", "file_type": "code", "degree": 6}, {"id": "analisis_datos_herramientas_resumir_resumen_fechas", "label": "_resumen_fechas()", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 13.5, "font": {"size": 0, "color": "#ffffff"}, "title": "_resumen_fechas()", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "analisis_datos/herramientas/resumir.py", "file_type": "code", "degree": 2}, {"id": "analisis_datos_herramientas_resumir_resumen_numeros", "label": "_resumen_numeros()", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 15.3, "font": {"size": 12, "color": "#ffffff"}, "title": "_resumen_numeros()", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "analisis_datos/herramientas/resumir.py", "file_type": "code", "degree": 3}, {"id": "analisis_datos_herramientas_resumir_resumen_textos", "label": "_resumen_textos()", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 13.5, "font": {"size": 0, "color": "#ffffff"}, "title": "_resumen_textos()", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "analisis_datos/herramientas/resumir.py", "file_type": "code", "degree": 2}, {"id": "analisis_datos_herramientas_resumir_resumir", "label": "resumir()", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 31.2, "font": {"size": 12, "color": "#ffffff"}, "title": "resumir()", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "analisis_datos/herramientas/resumir.py", "file_type": "code", "degree": 12}, {"id": "analisis_datos_herramientas_resumir_tipos_de_columnas", "label": "tipos_de_columnas()", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 17.1, "font": {"size": 12, "color": "#ffffff"}, "title": "tipos_de_columnas()", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "analisis_datos/herramientas/resumir.py", "file_type": "code", "degree": 4}, {"id": "analisis_datos_herramientas_graficar_barras", "label": "barras()", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 17.1, "font": {"size": 12, "color": "#ffffff"}, "title": "barras()", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "analisis_datos/herramientas/graficar.py", "file_type": "code", "degree": 4}, {"id": "analisis_datos_herramientas_graficar_graficar", "label": "graficar()", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 27.6, "font": {"size": 12, "color": "#ffffff"}, "title": "graficar()", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "analisis_datos/herramientas/graficar.py", "file_type": "code", "degree": 10}, {"id": "analisis_datos_herramientas_graficar_guardar", "label": "_guardar()", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 22.4, "font": {"size": 12, "color": "#ffffff"}, "title": "_guardar()", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "analisis_datos/herramientas/graficar.py", "file_type": "code", "degree": 7}, {"id": "analisis_datos_herramientas_graficar_histogramas", "label": "histogramas()", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 17.1, "font": {"size": 12, "color": "#ffffff"}, "title": "histogramas()", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "analisis_datos/herramientas/graficar.py", "file_type": "code", "degree": 4}, {"id": "analisis_datos_herramientas_graficar_linea_de_tiempo", "label": "linea_de_tiempo()", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 18.8, "font": {"size": 12, "color": "#ffffff"}, "title": "linea_de_tiempo()", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "analisis_datos/herramientas/graficar.py", "file_type": "code", "degree": 5}, {"id": "analisis_datos_herramientas_graficar_mapa_correlacion", "label": "mapa_correlacion()", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 17.1, "font": {"size": 12, "color": "#ffffff"}, "title": "mapa_correlacion()", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "analisis_datos/herramientas/graficar.py", "file_type": "code", "degree": 4}, {"id": "analisis_datos_herramientas_graficar_nombre_seguro", "label": "_nombre_seguro()", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 15.3, "font": {"size": 12, "color": "#ffffff"}, "title": "_nombre_seguro()", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "analisis_datos/herramientas/graficar.py", "file_type": "code", "degree": 3}, {"id": "analisis_datos_herramientas_graficar_se_promedia", "label": "_se_promedia()", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 15.3, "font": {"size": 12, "color": "#ffffff"}, "title": "_se_promedia()", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "analisis_datos/herramientas/graficar.py", "file_type": "code", "degree": 3}, {"id": "analisis_datos_analizar_buscar_archivos", "label": "buscar_archivos()", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 17.1, "font": {"size": 12, "color": "#ffffff"}, "title": "buscar_archivos()", "community": 2, "community_name": "Entrada: analizar.py", "source_file": "analisis_datos/analizar.py", "file_type": "code", "degree": 4}, {"id": "analisis_datos_analizar_main", "label": "main()", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 15.3, "font": {"size": 12, "color": "#ffffff"}, "title": "main()", "community": 2, "community_name": "Entrada: analizar.py", "source_file": "analisis_datos/analizar.py", "file_type": "code", "degree": 3}, {"id": "analisis_datos_herramientas_limpiar_intentar_convertir", "label": "_intentar_convertir()", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 20.6, "font": {"size": 12, "color": "#ffffff"}, "title": "_intentar_convertir()", "community": 4, "community_name": "Paso 2: Limpiar", "source_file": "analisis_datos/herramientas/limpiar.py", "file_type": "code", "degree": 6}, {"id": "analisis_datos_herramientas_limpiar_limpiar", "label": "limpiar()", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 20.6, "font": {"size": 12, "color": "#ffffff"}, "title": "limpiar()", "community": 4, "community_name": "Paso 2: Limpiar", "source_file": "analisis_datos/herramientas/limpiar.py", "file_type": "code", "degree": 6}, {"id": "analisis_datos_herramientas_reporte_lista", "label": "_lista()", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 13.5, "font": {"size": 0, "color": "#ffffff"}, "title": "_lista()", "community": 5, "community_name": "Paso 5: Reporte", "source_file": "analisis_datos/herramientas/reporte.py", "file_type": "code", "degree": 2}, {"id": "analisis_datos_herramientas_reporte_tabla_markdown", "label": "_tabla_markdown()", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 17.1, "font": {"size": 12, "color": "#ffffff"}, "title": "_tabla_markdown()", "community": 5, "community_name": "Paso 5: Reporte", "source_file": "analisis_datos/herramientas/reporte.py", "file_type": "code", "degree": 4}, {"id": "analisis_datos_crear_datos_ejemplo_crear_filas", "label": "crear_filas()", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 15.3, "font": {"size": 12, "color": "#ffffff"}, "title": "crear_filas()", "community": 6, "community_name": "Config y datos de ejemplo", "source_file": "analisis_datos/crear_datos_ejemplo.py", "file_type": "code", "degree": 3}, {"id": "analisis_datos_crear_datos_ejemplo_main", "label": "main()", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 13.5, "font": {"size": 0, "color": "#ffffff"}, "title": "main()", "community": 6, "community_name": "Config y datos de ejemplo", "source_file": "analisis_datos/crear_datos_ejemplo.py", "file_type": "code", "degree": 2}, {"id": "analisis_datos_herramientas_resumir", "label": "resumir.py", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 34.7, "font": {"size": 12, "color": "#ffffff"}, "title": "resumir.py", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "analisis_datos/herramientas/resumir.py", "file_type": "code", "degree": 14}, {"id": "analisis_datos_herramientas_resumir_py_dataframe", "label": "DataFrame", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 13.5, "font": {"size": 0, "color": "#ffffff"}, "title": "DataFrame", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "", "file_type": "code", "degree": 2}, {"id": "analisis_datos_herramientas_resumir_rationale_1", "label": "PASO 3: RESUMIR =============== Calcula las estad\u00edsticas importantes y las\u2026", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "PASO 3: RESUMIR =============== Calcula las estad\u00edsticas importantes y las\u2026", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "analisis_datos/herramientas/resumir.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_resumir_rationale_14", "label": "Separa las columnas en n\u00fameros, textos y fechas.", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Separa las columnas en n\u00fameros, textos y fechas.", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "analisis_datos/herramientas/resumir.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_resumir_rationale_142", "label": "Formatea un n\u00famero de forma legible: 1234.5 -> 1,234.5", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Formatea un n\u00famero de forma legible: 1234.5 -> 1,234.5", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "analisis_datos/herramientas/resumir.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_resumir_rationale_23", "label": "Regresa un diccionario con todo el resumen del an\u00e1lisis.", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Regresa un diccionario con todo el resumen del an\u00e1lisis.", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "analisis_datos/herramientas/resumir.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_resumir_rationale_45", "label": "Cu\u00e1ntas celdas vac\u00edas tiene cada columna (solo las que tienen).", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Cu\u00e1ntas celdas vac\u00edas tiene cada columna (solo las que tienen).", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "analisis_datos/herramientas/resumir.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_resumir_rationale_85", "label": "Pares de columnas num\u00e9ricas que se mueven juntas.", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Pares de columnas num\u00e9ricas que se mueven juntas.", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "analisis_datos/herramientas/resumir.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_graficar", "label": "graficar.py", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 36.5, "font": {"size": 12, "color": "#ffffff"}, "title": "graficar.py", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "analisis_datos/herramientas/graficar.py", "file_type": "code", "degree": 15}, {"id": "analisis_datos_herramientas_graficar_py_dataframe", "label": "DataFrame", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "DataFrame", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "", "file_type": "code", "degree": 1}, {"id": "analisis_datos_herramientas_graficar_py_path", "label": "Path", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Path", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "", "file_type": "code", "degree": 1}, {"id": "analisis_datos_herramientas_graficar_rationale_1", "label": "PASO 4: GRAFICAR ================ Crea las gr\u00e1ficas como im\u00e1genes PNG. Cada\u2026", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "PASO 4: GRAFICAR ================ Crea las gr\u00e1ficas como im\u00e1genes PNG. Cada\u2026", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "analisis_datos/herramientas/graficar.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_graficar_rationale_111", "label": "Convierte un texto en un nombre de archivo sin espacios ni s\u00edmbolos raros.", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Convierte un texto en un nombre de archivo sin espacios ni s\u00edmbolos raros.", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "analisis_datos/herramientas/graficar.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_graficar_rationale_26", "label": "Crea todas las gr\u00e1ficas. Regresa una lista de (t\u00edtulo, nombre_de_archivo).", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Crea todas las gr\u00e1ficas. Regresa una lista de (t\u00edtulo, nombre_de_archivo).", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "analisis_datos/herramientas/graficar.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_graficar_rationale_81", "label": "True si en esta columna sumar no tiene sentido (precios, edades, %...).", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "True si en esta columna sumar no tiene sentido (precios, edades, %...).", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "analisis_datos/herramientas/graficar.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_analizar", "label": "analizar.py", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 40.0, "font": {"size": 12, "color": "#ffffff"}, "title": "analizar.py", "community": 2, "community_name": "Entrada: analizar.py", "source_file": "analisis_datos/analizar.py", "file_type": "code", "degree": 17}, {"id": "analisis_datos_analizar_py_path", "label": "Path", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 13.5, "font": {"size": 0, "color": "#ffffff"}, "title": "Path", "community": 2, "community_name": "Entrada: analizar.py", "source_file": "", "file_type": "code", "degree": 2}, {"id": "analisis_datos_analizar_rationale_1", "label": "ANALIZADOR DE DATOS =================== Este es el archivo que ejecutas. Hace\u2026", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "ANALIZADOR DE DATOS =================== Este es el archivo que ejecutas. Hace\u2026", "community": 2, "community_name": "Entrada: analizar.py", "source_file": "analisis_datos/analizar.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_analizar_rationale_30", "label": "Analiza un archivo y regresa la ruta de su reporte.", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Analiza un archivo y regresa la ruta de su reporte.", "community": 2, "community_name": "Entrada: analizar.py", "source_file": "analisis_datos/analizar.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_analizar_rationale_53", "label": "Todos los archivos de datos que hay en la carpeta datos/.", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Todos los archivos de datos que hay en la carpeta datos/.", "community": 2, "community_name": "Entrada: analizar.py", "source_file": "analisis_datos/analizar.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_cargar", "label": "cargar.py", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 20.6, "font": {"size": 12, "color": "#ffffff"}, "title": "cargar.py", "community": 3, "community_name": "Paso 1: Cargar", "source_file": "analisis_datos/herramientas/cargar.py", "file_type": "code", "degree": 6}, {"id": "analisis_datos_herramientas_cargar_py_dataframe", "label": "DataFrame", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 13.5, "font": {"size": 0, "color": "#ffffff"}, "title": "DataFrame", "community": 3, "community_name": "Paso 1: Cargar", "source_file": "", "file_type": "code", "degree": 2}, {"id": "analisis_datos_herramientas_cargar_py_path", "label": "Path", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 13.5, "font": {"size": 0, "color": "#ffffff"}, "title": "Path", "community": 3, "community_name": "Paso 1: Cargar", "source_file": "", "file_type": "code", "degree": 2}, {"id": "analisis_datos_herramientas_cargar_rationale_1", "label": "PASO 1: CARGAR ============== Abre un archivo CSV o Excel y lo convierte en una\u2026", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "PASO 1: CARGAR ============== Abre un archivo CSV o Excel y lo convierte en una\u2026", "community": 3, "community_name": "Paso 1: Cargar", "source_file": "analisis_datos/herramientas/cargar.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_cargar_rationale_14", "label": "Lee el archivo y regresa la tabla.", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Lee el archivo y regresa la tabla.", "community": 3, "community_name": "Paso 1: Cargar", "source_file": "analisis_datos/herramientas/cargar.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_cargar_rationale_38", "label": "Los CSV pueden venir separados por coma, punto y coma o tabulador, y con\u2026", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Los CSV pueden venir separados por coma, punto y coma o tabulador, y con\u2026", "community": 3, "community_name": "Paso 1: Cargar", "source_file": "analisis_datos/herramientas/cargar.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_limpiar", "label": "limpiar.py", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 22.4, "font": {"size": 12, "color": "#ffffff"}, "title": "limpiar.py", "community": 4, "community_name": "Paso 2: Limpiar", "source_file": "analisis_datos/herramientas/limpiar.py", "file_type": "code", "degree": 7}, {"id": "analisis_datos_herramientas_limpiar_py_dataframe", "label": "DataFrame", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "DataFrame", "community": 4, "community_name": "Paso 2: Limpiar", "source_file": "", "file_type": "code", "degree": 1}, {"id": "series", "label": "Series", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Series", "community": 4, "community_name": "Paso 2: Limpiar", "source_file": "", "file_type": "code", "degree": 1}, {"id": "analisis_datos_herramientas_limpiar_rationale_1", "label": "PASO 2: LIMPIAR =============== Los datos reales casi siempre vienen \"sucios\":\u2026", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "PASO 2: LIMPIAR =============== Los datos reales casi siempre vienen \"sucios\":\u2026", "community": 4, "community_name": "Paso 2: Limpiar", "source_file": "analisis_datos/herramientas/limpiar.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_limpiar_rationale_18", "label": "Regresa la tabla limpia y una lista de notas con lo que se hizo.", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Regresa la tabla limpia y una lista de notas con lo que se hizo.", "community": 4, "community_name": "Paso 2: Limpiar", "source_file": "analisis_datos/herramientas/limpiar.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_limpiar_rationale_58", "label": "Prueba convertir una columna de texto a n\u00famero y luego a fecha.", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Prueba convertir una columna de texto a n\u00famero y luego a fecha.", "community": 4, "community_name": "Paso 2: Limpiar", "source_file": "analisis_datos/herramientas/limpiar.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_reporte", "label": "reporte.py", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 27.6, "font": {"size": 12, "color": "#ffffff"}, "title": "reporte.py", "community": 5, "community_name": "Paso 5: Reporte", "source_file": "analisis_datos/herramientas/reporte.py", "file_type": "code", "degree": 10}, {"id": "analisis_datos_herramientas_reporte_py_dataframe", "label": "DataFrame", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "DataFrame", "community": 5, "community_name": "Paso 5: Reporte", "source_file": "", "file_type": "code", "degree": 1}, {"id": "analisis_datos_herramientas_reporte_py_path", "label": "Path", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Path", "community": 5, "community_name": "Paso 5: Reporte", "source_file": "", "file_type": "code", "degree": 1}, {"id": "analisis_datos_herramientas_reporte_rationale_1", "label": "PASO 5: REPORTE =============== Junta el resumen, la limpieza y las gr\u00e1ficas en\u2026", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "PASO 5: REPORTE =============== Junta el resumen, la limpieza y las gr\u00e1ficas en\u2026", "community": 5, "community_name": "Paso 5: Reporte", "source_file": "analisis_datos/herramientas/reporte.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_config", "label": "config.py", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 22.4, "font": {"size": 12, "color": "#ffffff"}, "title": "config.py", "community": 6, "community_name": "Config y datos de ejemplo", "source_file": "analisis_datos/config.py", "file_type": "code", "degree": 7}, {"id": "analisis_datos_crear_datos_ejemplo", "label": "crear_datos_ejemplo.py", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 20.6, "font": {"size": 12, "color": "#ffffff"}, "title": "crear_datos_ejemplo.py", "community": 6, "community_name": "Config y datos de ejemplo", "source_file": "analisis_datos/crear_datos_ejemplo.py", "file_type": "code", "degree": 6}, {"id": "analisis_datos_config_rationale_1", "label": "CONFIGURACI\u00d3N ============= Aqu\u00ed est\u00e1n los ajustes del an\u00e1lisis en un solo\u2026", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "CONFIGURACI\u00d3N ============= Aqu\u00ed est\u00e1n los ajustes del an\u00e1lisis en un solo\u2026", "community": 6, "community_name": "Config y datos de ejemplo", "source_file": "analisis_datos/config.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_crear_datos_ejemplo_rationale_1", "label": "DATOS DE EJEMPLO ================ Crea datos/ventas_ejemplo.csv: ventas\u2026", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "DATOS DE EJEMPLO ================ Crea datos/ventas_ejemplo.csv: ventas\u2026", "community": 6, "community_name": "Config y datos de ejemplo", "source_file": "analisis_datos/crear_datos_ejemplo.py", "file_type": "rationale", "degree": 1}, {"id": "analisis_datos_herramientas_init", "label": "__init__.py", "color": {"background": "#FF9DA7", "border": "#FF9DA7", "highlight": {"background": "#ffffff", "border": "#FF9DA7"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "__init__.py", "community": 7, "community_name": "Paquete herramientas", "source_file": "analisis_datos/herramientas/__init__.py", "file_type": "code", "degree": 1}, {"id": "analisis_datos_herramientas_init_rationale_1", "label": "Herramientas del an\u00e1lisis. Cada archivo hace UNA sola cosa: cargar.py -> abre\u2026", "color": {"background": "#FF9DA7", "border": "#FF9DA7", "highlight": {"background": "#ffffff", "border": "#FF9DA7"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "Herramientas del an\u00e1lisis. Cada archivo hace UNA sola cosa: cargar.py -> abre\u2026", "community": 7, "community_name": "Paquete herramientas", "source_file": "analisis_datos/herramientas/__init__.py", "file_type": "rationale", "degree": 1}, {"id": "pandas", "label": "pandas", "color": {"background": "#4E79A7", "border": "#4E79A7", "highlight": {"background": "#ffffff", "border": "#4E79A7"}}, "size": 29.4, "font": {"size": 12, "color": "#ffffff"}, "title": "pandas", "community": 0, "community_name": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "source_file": "", "file_type": "concept", "degree": 11}, {"id": "matplotlib", "label": "matplotlib", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "matplotlib", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "", "file_type": "concept", "degree": 1}, {"id": "matplotlib_pyplot", "label": "matplotlib_pyplot", "color": {"background": "#F28E2B", "border": "#F28E2B", "highlight": {"background": "#ffffff", "border": "#F28E2B"}}, "size": 20.6, "font": {"size": 12, "color": "#ffffff"}, "title": "matplotlib_pyplot", "community": 1, "community_name": "Paso 4: Graficar", "source_file": "", "file_type": "concept", "degree": 6}, {"id": "sys", "label": "sys", "color": {"background": "#E15759", "border": "#E15759", "highlight": {"background": "#ffffff", "border": "#E15759"}}, "size": 11.8, "font": {"size": 0, "color": "#ffffff"}, "title": "sys", "community": 2, "community_name": "Entrada: analizar.py", "source_file": "", "file_type": "concept", "degree": 1}, {"id": "pathlib", "label": "pathlib", "color": {"background": "#76B7B2", "border": "#76B7B2", "highlight": {"background": "#ffffff", "border": "#76B7B2"}}, "size": 18.8, "font": {"size": 12, "color": "#ffffff"}, "title": "pathlib", "community": 3, "community_name": "Paso 1: Cargar", "source_file": "", "file_type": "concept", "degree": 5}, {"id": "warnings", "label": "warnings", "color": {"background": "#59A14F", "border": "#59A14F", "highlight": {"background": "#ffffff", "border": "#59A14F"}}, "size": 13.5, "font": {"size": 0, "color": "#ffffff"}, "title": "warnings", "community": 4, "community_name": "Paso 2: Limpiar", "source_file": "", "file_type": "concept", "degree": 2}, {"id": "datetime", "label": "datetime", "color": {"background": "#EDC948", "border": "#EDC948", "highlight": {"background": "#ffffff", "border": "#EDC948"}}, "size": 13.5, "font": {"size": 0, "color": "#ffffff"}, "title": "datetime", "community": 5, "community_name": "Paso 5: Reporte", "source_file": "", "file_type": "concept", "degree": 2}, {"id": "random", "label": "random", "color": {"background": "#B07AA1", "border": "#B07AA1", "highlight": {"background": "#ffffff", "border": "#B07AA1"}}, "size": 13.5, "font": {"size": 0, "color": "#ffffff"}, "title": "random", "community": 6, "community_name": "Config y datos de ejemplo", "source_file": "", "file_type": "concept", "degree": 2}];
+const RAW_EDGES = [{"from": "analisis_datos_analizar", "to": "analisis_datos_herramientas_cargar_cargar", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar_analizar_archivo", "to": "analisis_datos_herramientas_cargar_cargar", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_cargar", "to": "analisis_datos_herramientas_cargar_cargar", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_cargar_cargar", "to": "analisis_datos_herramientas_cargar_cargar_csv", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_cargar_cargar", "to": "analisis_datos_herramientas_cargar_py_dataframe", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_cargar_cargar", "to": "analisis_datos_herramientas_cargar_py_path", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_cargar_cargar", "to": "pandas", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_cargar_rationale_14", "to": "analisis_datos_herramientas_cargar_cargar", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_cargar", "to": "analisis_datos_herramientas_cargar_cargar_csv", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_cargar_cargar_csv", "to": "analisis_datos_herramientas_cargar_py_dataframe", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_cargar_cargar_csv", "to": "analisis_datos_herramientas_cargar_py_path", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_cargar_cargar_csv", "to": "pandas", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_cargar_rationale_38", "to": "analisis_datos_herramientas_cargar_cargar_csv", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar", "to": "analisis_datos_analizar_analizar_archivo", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar_analizar_archivo", "to": "analisis_datos_analizar_py_path", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar_analizar_archivo", "to": "analisis_datos_herramientas_graficar_graficar", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar_analizar_archivo", "to": "analisis_datos_herramientas_limpiar_limpiar", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar_analizar_archivo", "to": "analisis_datos_herramientas_reporte_escribir_reporte", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar_analizar_archivo", "to": "analisis_datos_herramientas_resumir_resumir", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar_main", "to": "analisis_datos_analizar_analizar_archivo", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar_rationale_30", "to": "analisis_datos_analizar_analizar_archivo", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar", "to": "analisis_datos_herramientas_reporte_escribir_reporte", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_reporte", "to": "analisis_datos_herramientas_reporte_escribir_reporte", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_reporte_escribir_reporte", "to": "analisis_datos_herramientas_reporte_lista", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_reporte_escribir_reporte", "to": "analisis_datos_herramientas_reporte_py_path", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_reporte_escribir_reporte", "to": "analisis_datos_herramientas_reporte_tabla_markdown", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir", "to": "analisis_datos_herramientas_resumir_celdas_vacias", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_rationale_45", "to": "analisis_datos_herramientas_resumir_celdas_vacias", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_resumir", "to": "analisis_datos_herramientas_resumir_celdas_vacias", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir", "to": "analisis_datos_herramientas_resumir_correlaciones", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_correlaciones", "to": "pandas", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_rationale_85", "to": "analisis_datos_herramientas_resumir_correlaciones", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_resumir", "to": "analisis_datos_herramientas_resumir_correlaciones", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir", "to": "analisis_datos_herramientas_resumir_hallazgos", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_hallazgos", "to": "analisis_datos_herramientas_resumir_n", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_resumir", "to": "analisis_datos_herramientas_resumir_hallazgos", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_reporte", "to": "analisis_datos_herramientas_resumir_n", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_reporte_tabla_markdown", "to": "analisis_datos_herramientas_resumir_n", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir", "to": "analisis_datos_herramientas_resumir_n", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_n", "to": "pandas", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_rationale_142", "to": "analisis_datos_herramientas_resumir_n", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir", "to": "analisis_datos_herramientas_resumir_resumen_fechas", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_resumir", "to": "analisis_datos_herramientas_resumir_resumen_fechas", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir", "to": "analisis_datos_herramientas_resumir_resumen_numeros", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_resumen_numeros", "to": "pandas", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_resumir", "to": "analisis_datos_herramientas_resumir_resumen_numeros", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir", "to": "analisis_datos_herramientas_resumir_resumen_textos", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_resumir", "to": "analisis_datos_herramientas_resumir_resumen_textos", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar", "to": "analisis_datos_herramientas_resumir_resumir", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir", "to": "analisis_datos_herramientas_resumir_resumir", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_rationale_23", "to": "analisis_datos_herramientas_resumir_resumir", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_resumir", "to": "analisis_datos_herramientas_resumir_py_dataframe", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_resumir", "to": "analisis_datos_herramientas_resumir_tipos_de_columnas", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir", "to": "analisis_datos_herramientas_resumir_tipos_de_columnas", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_rationale_14", "to": "analisis_datos_herramientas_resumir_tipos_de_columnas", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_tipos_de_columnas", "to": "analisis_datos_herramientas_resumir_py_dataframe", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar", "to": "analisis_datos_herramientas_graficar_barras", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_barras", "to": "analisis_datos_herramientas_graficar_guardar", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_barras", "to": "matplotlib_pyplot", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_graficar", "to": "analisis_datos_herramientas_graficar_barras", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar", "to": "analisis_datos_herramientas_graficar_graficar", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar", "to": "analisis_datos_herramientas_graficar_graficar", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_graficar", "to": "analisis_datos_herramientas_graficar_histogramas", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_graficar", "to": "analisis_datos_herramientas_graficar_linea_de_tiempo", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_graficar", "to": "analisis_datos_herramientas_graficar_mapa_correlacion", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_graficar", "to": "analisis_datos_herramientas_graficar_py_dataframe", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_graficar", "to": "analisis_datos_herramientas_graficar_py_path", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_rationale_26", "to": "analisis_datos_herramientas_graficar_graficar", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar", "to": "analisis_datos_herramientas_graficar_guardar", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_guardar", "to": "analisis_datos_herramientas_graficar_nombre_seguro", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_guardar", "to": "matplotlib_pyplot", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_histogramas", "to": "analisis_datos_herramientas_graficar_guardar", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_linea_de_tiempo", "to": "analisis_datos_herramientas_graficar_guardar", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_mapa_correlacion", "to": "analisis_datos_herramientas_graficar_guardar", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar", "to": "analisis_datos_herramientas_graficar_histogramas", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_histogramas", "to": "matplotlib_pyplot", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar", "to": "analisis_datos_herramientas_graficar_linea_de_tiempo", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_linea_de_tiempo", "to": "analisis_datos_herramientas_graficar_se_promedia", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_linea_de_tiempo", "to": "matplotlib_pyplot", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar", "to": "analisis_datos_herramientas_graficar_mapa_correlacion", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_mapa_correlacion", "to": "matplotlib_pyplot", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar", "to": "analisis_datos_herramientas_graficar_nombre_seguro", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_rationale_111", "to": "analisis_datos_herramientas_graficar_nombre_seguro", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar", "to": "analisis_datos_herramientas_graficar_se_promedia", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_rationale_81", "to": "analisis_datos_herramientas_graficar_se_promedia", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar", "to": "analisis_datos_analizar_buscar_archivos", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar_buscar_archivos", "to": "analisis_datos_analizar_py_path", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar_main", "to": "analisis_datos_analizar_buscar_archivos", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar_rationale_53", "to": "analisis_datos_analizar_buscar_archivos", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar", "to": "analisis_datos_analizar_main", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_limpiar", "to": "analisis_datos_herramientas_limpiar_intentar_convertir", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_limpiar_intentar_convertir", "to": "pandas", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_limpiar_intentar_convertir", "to": "series", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_limpiar_intentar_convertir", "to": "warnings", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_limpiar_limpiar", "to": "analisis_datos_herramientas_limpiar_intentar_convertir", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_limpiar_rationale_58", "to": "analisis_datos_herramientas_limpiar_intentar_convertir", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar", "to": "analisis_datos_herramientas_limpiar_limpiar", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_limpiar", "to": "analisis_datos_herramientas_limpiar_limpiar", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_limpiar_limpiar", "to": "analisis_datos_herramientas_limpiar_py_dataframe", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_limpiar_rationale_18", "to": "analisis_datos_herramientas_limpiar_limpiar", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_reporte", "to": "analisis_datos_herramientas_reporte_lista", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_reporte", "to": "analisis_datos_herramientas_reporte_tabla_markdown", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_reporte_tabla_markdown", "to": "analisis_datos_herramientas_reporte_py_dataframe", "label": "references", "title": "references [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_crear_datos_ejemplo", "to": "analisis_datos_crear_datos_ejemplo_crear_filas", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_crear_datos_ejemplo_crear_filas", "to": "random", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_crear_datos_ejemplo_main", "to": "analisis_datos_crear_datos_ejemplo_crear_filas", "label": "calls", "title": "calls [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_crear_datos_ejemplo", "to": "analisis_datos_crear_datos_ejemplo_main", "label": "contains", "title": "contains [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar", "to": "analisis_datos_herramientas_resumir", "label": "imports_from", "title": "imports_from [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_reporte", "to": "analisis_datos_herramientas_resumir", "label": "imports_from", "title": "imports_from [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir", "to": "analisis_datos_config", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir", "to": "pandas", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_resumir_rationale_1", "to": "analisis_datos_herramientas_resumir", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar", "to": "analisis_datos_herramientas_graficar", "label": "imports_from", "title": "imports_from [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar", "to": "analisis_datos_config", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar", "to": "matplotlib", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar", "to": "matplotlib_pyplot", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar", "to": "pandas", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar", "to": "pathlib", "label": "imports_from", "title": "imports_from [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_graficar_rationale_1", "to": "analisis_datos_herramientas_graficar", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar", "to": "analisis_datos_config", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar", "to": "analisis_datos_herramientas_cargar", "label": "imports_from", "title": "imports_from [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar", "to": "analisis_datos_herramientas_limpiar", "label": "imports_from", "title": "imports_from [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar", "to": "analisis_datos_herramientas_reporte", "label": "imports_from", "title": "imports_from [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar", "to": "pathlib", "label": "imports_from", "title": "imports_from [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar", "to": "sys", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_analizar_rationale_1", "to": "analisis_datos_analizar", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_cargar", "to": "pandas", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_cargar", "to": "pathlib", "label": "imports_from", "title": "imports_from [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_cargar_rationale_1", "to": "analisis_datos_herramientas_cargar", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_limpiar", "to": "analisis_datos_config", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_limpiar", "to": "pandas", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_limpiar", "to": "warnings", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_limpiar_rationale_1", "to": "analisis_datos_herramientas_limpiar", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_reporte", "to": "datetime", "label": "imports_from", "title": "imports_from [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_reporte", "to": "pandas", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_reporte", "to": "pathlib", "label": "imports_from", "title": "imports_from [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_reporte_rationale_1", "to": "analisis_datos_herramientas_reporte", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_config", "to": "pathlib", "label": "imports_from", "title": "imports_from [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_config_rationale_1", "to": "analisis_datos_config", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_crear_datos_ejemplo", "to": "analisis_datos_config", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_crear_datos_ejemplo", "to": "datetime", "label": "imports_from", "title": "imports_from [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_crear_datos_ejemplo", "to": "random", "label": "imports", "title": "imports [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_crear_datos_ejemplo_rationale_1", "to": "analisis_datos_crear_datos_ejemplo", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}, {"from": "analisis_datos_herramientas_init_rationale_1", "to": "analisis_datos_herramientas_init", "label": "rationale_for", "title": "rationale_for [EXTRACTED]", "dashes": false, "width": 2, "color": {"opacity": 0.7}, "confidence": "EXTRACTED"}];
+const LEGEND = [{"cid": 0, "color": "#4E79A7", "label": "Paso 3: Resumir (estad\u00edsticas y hallazgos)", "count": 18}, {"cid": 1, "color": "#F28E2B", "label": "Paso 4: Graficar", "count": 17}, {"cid": 2, "color": "#E15759", "label": "Entrada: analizar.py", "count": 9}, {"cid": 3, "color": "#76B7B2", "label": "Paso 1: Cargar", "count": 9}, {"cid": 4, "color": "#59A14F", "label": "Paso 2: Limpiar", "count": 9}, {"cid": 5, "color": "#EDC948", "label": "Paso 5: Reporte", "count": 8}, {"cid": 6, "color": "#B07AA1", "label": "Config y datos de ejemplo", "count": 7}, {"cid": 7, "color": "#FF9DA7", "label": "Paquete herramientas", "count": 2}];
+
+// HTML-escape helper — prevents XSS when injecting graph data into innerHTML
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// Build vis datasets
+const nodesDS = new vis.DataSet(RAW_NODES.map((n, i) => ({
+  id: n.id, label: n.label, color: n.color, size: n.size,
+  font: n.font, title: n.title,
+  // Fermat/golden-angle spiral seed positions (#3699): spreading nodes out
+  // before physics runs keeps avoidOverlap from computing near-zero-distance
+  // repulsion that blows the BarnesHut recursion into a stack overflow on large
+  // graphs. `i` is the map index — physics still settles small graphs identically.
+  x: 30 * Math.sqrt(i) * Math.cos(i * 2.4),
+  y: 30 * Math.sqrt(i) * Math.sin(i * 2.4),
+  community: n.community, community_name: n.community_name,
+  source_file: n.source_file, file_type: n.file_type, degree: n.degree,
+  member_count: n.member_count,
+})));
+
+const edgesDS = new vis.DataSet(RAW_EDGES.map((e, i) => ({
+  id: i, from: e.from, to: e.to,
+  label: '',
+  title: e.title,
+  dashes: e.dashes,
+  width: e.width,
+  color: e.color,
+  arrows: { to: { enabled: true, scaleFactor: 0.5 } },
+})));
+
+const container = document.getElementById('graph');
+const network = new vis.Network(container, { nodes: nodesDS, edges: edgesDS }, {
+  physics: {
+    enabled: true,
+    solver: 'forceAtlas2Based',
+    forceAtlas2Based: {
+      gravitationalConstant: -60,
+      centralGravity: 0.005,
+      springLength: 120,
+      springConstant: 0.08,
+      damping: 0.4,
+      avoidOverlap: 0.8,
+    },
+    stabilization: { iterations: 200, fit: true },
+  },
+  interaction: {
+    hover: true,
+    tooltipDelay: 100,
+    hideEdgesOnDrag: true,
+    navigationButtons: false,
+    keyboard: false,
+  },
+  nodes: { shape: 'dot', borderWidth: 1.5 },
+  edges: { smooth: { type: 'continuous', roundness: 0.2 }, selectionWidth: 3 },
+});
+
+// Theme toggle (#3894): Light / Dark / System, persisted in localStorage.
+const THEME_KEY = 'graphify-theme';
+const themeMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+let themeLabelColor = '#ffffff';  // matches the per-node font color set in Python
+function themePref() {
+  let p = null;
+  try { p = localStorage.getItem(THEME_KEY); } catch (e) {}
+  return (p === 'light' || p === 'dark' || p === 'system') ? p : null;
+}
+function applyTheme(pref) {
+  const t = pref === 'light' ? 'light' : (pref === 'system' && themeMQ && themeMQ.matches) ? 'light' : 'dark';
+  const root = document.documentElement;
+  if (!root) return;
+  root.setAttribute('data-theme', t);
+  document.querySelectorAll('[data-theme-choice]').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.themeChoice === (pref || 'dark')));
+  });
+  const labelColor = getComputedStyle(root).getPropertyValue('--node-label').trim();
+  if (labelColor && labelColor !== themeLabelColor) {
+    themeLabelColor = labelColor;
+    nodesDS.update(nodesDS.get().map(n => ({ id: n.id, font: Object.assign({}, n.font, { color: labelColor }) })));
+  }
+}
+document.querySelectorAll('[data-theme-choice]').forEach(b => {
+  b.addEventListener('click', () => {
+    const pref = b.dataset.themeChoice;
+    try { localStorage.setItem(THEME_KEY, pref); } catch (e) {}
+    applyTheme(pref);
+  });
+});
+if (themeMQ) {
+  const onSchemeChange = () => { if (themePref() === 'system') applyTheme('system'); };
+  if (themeMQ.addEventListener) themeMQ.addEventListener('change', onSchemeChange);
+  else if (themeMQ.addListener) themeMQ.addListener(onSchemeChange);
+}
+applyTheme(themePref());
+
+network.once('stabilizationIterationsDone', () => {
+  network.setOptions({ physics: { enabled: false } });
+});
+
+function showInfo(nodeId) {
+  const n = nodesDS.get(nodeId);
+  if (!n) return;
+  const neighborIds = network.getConnectedNodes(nodeId);
+  const neighborItems = neighborIds.map(nid => {
+    const nb = nodesDS.get(nid);
+    const color = nb ? nb.color.background : '#555';
+    return `<span class="neighbor-link" style="border-left-color:${esc(color)}" data-nid="${esc(nid)}">${esc(nb ? nb.label : nid)}</span>`;
+  }).join('');
+  const isMetaNode = !n.file_type && !n.source_file;
+  let html = `<div class="field"><b>${esc(n.label)}</b></div>`;
+  if (!isMetaNode) {
+    html += `<div class="field">Type: ${esc(n.file_type || 'unknown')}</div>`;
+  }
+  html += `<div class="field">Community: ${esc(n.community_name || '')}</div>`;
+  if (!isMetaNode) {
+    html += `<div class="field">Source: ${esc(n.source_file || '-')}</div>`;
+  } else if (n.member_count !== undefined && n.member_count !== null) {
+    html += `<div class="field">Members: ${esc(n.member_count)}</div>`;
+  }
+  html += `<div class="field">Degree: ${n.degree}</div>`;
+  if (neighborIds.length) {
+    html += `<div class="field" style="margin-top:8px;color:var(--text-2);font-size:11px">Neighbors (${neighborIds.length})</div><div id="neighbors-list">${neighborItems}</div>`;
+  }
+  document.getElementById('info-content').innerHTML = html;
+}
+
+function focusNode(nodeId) {
+  network.focus(nodeId, { scale: 1.4, animation: true });
+  network.selectNodes([nodeId]);
+  showInfo(nodeId);
+}
+
+// Neighbor links use a data attribute + one delegated listener rather than an
+// inline onclick. A node id/label sourced from a document or a scraped URL
+// (graphify add) can contain a double-quote; dropping the stringified id
+// unescaped into a quoted onclick both broke every link and allowed a hostile
+// source to inject an event handler into the local report (stored XSS, #1838).
+// esc() on data-nid keeps the value inside the attribute; the listener reads it
+// back verbatim. Bound to document so it survives the innerHTML rebuild that
+// recreates #neighbors-list on each showInfo().
+document.addEventListener('click', e => {
+  const el = e.target.closest('.neighbor-link');
+  if (el && el.dataset.nid !== undefined) focusNode(el.dataset.nid);
+});
+
+// Sidebar tooltips reuse vis-network's .vis-tooltip style and 100ms tooltipDelay.
+// Names get one only when CSS ellipsis truncates them (the full text is still in
+// the DOM); counts always get one, to say what the number is. Text is set with
+// textContent only (labels are untrusted). Delegated on document so rows rebuilt
+// later (search results, showInfo()) are covered.
+const sidebarTip = document.createElement('div');
+sidebarTip.className = 'vis-tooltip';
+sidebarTip.style.cssText = 'white-space: normal; max-width: 360px; overflow-wrap: break-word;';
+document.body.appendChild(sidebarTip);
+let sidebarTipTimer = null;
+let sidebarTipEl = null;    // element whose text the tooltip shows
+let sidebarTipZone = null;  // element the pointer must leave to hide it
+function hideSidebarTip() {
+  clearTimeout(sidebarTipTimer);
+  sidebarTip.style.visibility = 'hidden';
+  sidebarTip.textContent = '';
+  sidebarTipEl = sidebarTipZone = null;
+}
+document.addEventListener('mouseover', e => {
+  const zone = e.target.closest && e.target.closest('.legend-count, .legend-item, .search-item, .neighbor-link');
+  // Anywhere on a legend row except its count (dot, checkbox, gaps, padding)
+  // stands for the row's name, so moving within the row never re-triggers it.
+  const el = zone && zone.classList.contains('legend-item') ? zone.querySelector('.legend-label') : zone;
+  if (!el || el === sidebarTipEl) return;
+  hideSidebarTip();
+  const isCount = el.classList.contains('legend-count');
+  if (!isCount && el.scrollWidth <= el.clientWidth) return;
+  const text = isCount ? `${el.textContent} ${el.textContent === '1' ? 'node' : 'nodes'}` : el.textContent;
+  sidebarTipEl = el;
+  sidebarTipZone = zone;
+  const x = e.clientX, y = e.clientY;
+  sidebarTipTimer = setTimeout(() => {
+    sidebarTip.textContent = text;
+    sidebarTip.style.left = sidebarTip.style.top = '0px';  // measure at full max-width
+    sidebarTip.style.visibility = 'visible';
+    const w = sidebarTip.offsetWidth, h = sidebarTip.offsetHeight;
+    sidebarTip.style.left = Math.max(4, Math.min(x + 12, window.innerWidth - w - 4)) + 'px';
+    sidebarTip.style.top = (y + 16 + h > window.innerHeight ? Math.max(4, y - h - 8) : y + 16) + 'px';
+  }, 100);
+});
+document.addEventListener('mouseout', e => {
+  if (sidebarTipZone && !sidebarTipZone.contains(e.relatedTarget)) hideSidebarTip();
+});
+// A click rebuilds or hides the row (showInfo(), search pick) without a mouseout.
+document.addEventListener('mousedown', hideSidebarTip);
+
+// Track hovered node — hover detection is more reliable than click params
+let hoveredNodeId = null;
+network.on('hoverNode', params => {
+  hoveredNodeId = params.node;
+  container.style.cursor = 'pointer';
+});
+network.on('blurNode', () => {
+  hoveredNodeId = null;
+  container.style.cursor = 'default';
+});
+container.addEventListener('click', () => {
+  if (hoveredNodeId !== null) {
+    showInfo(hoveredNodeId);
+    network.selectNodes([hoveredNodeId]);
+  }
+});
+network.on('click', params => {
+  if (params.nodes.length > 0) {
+    showInfo(params.nodes[0]);
+  } else if (hoveredNodeId === null) {
+    document.getElementById('info-content').innerHTML = '<span class="empty">Click a node to inspect it</span>';
+  }
+});
+
+const searchInput = document.getElementById('search');
+const searchResults = document.getElementById('search-results');
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.toLowerCase().trim();
+  searchResults.innerHTML = '';
+  if (!q) { searchResults.style.display = 'none'; return; }
+  const matches = RAW_NODES.filter(n => n.label.toLowerCase().includes(q)).slice(0, 20);
+  if (!matches.length) { searchResults.style.display = 'none'; return; }
+  searchResults.style.display = 'block';
+  matches.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'search-item';
+    el.textContent = n.label;
+    el.style.borderLeft = `3px solid ${n.color.background}`;
+    el.style.paddingLeft = '8px';
+    el.onclick = () => {
+      network.focus(n.id, { scale: 1.5, animation: true });
+      network.selectNodes([n.id]);
+      showInfo(n.id);
+      searchResults.style.display = 'none';
+      searchInput.value = '';
+    };
+    searchResults.appendChild(el);
+  });
+});
+document.addEventListener('click', e => {
+  if (!searchResults.contains(e.target) && e.target !== searchInput)
+    searchResults.style.display = 'none';
+});
+
+const hiddenCommunities = new Set();
+
+const selectAllCb = document.getElementById('select-all-cb');
+
+function updateSelectAllState() {
+  const total = LEGEND.length;
+  const hidden = hiddenCommunities.size;
+  selectAllCb.checked = hidden === 0;
+  selectAllCb.indeterminate = hidden > 0 && hidden < total;
+}
+
+function toggleAllCommunities(hide) {
+  document.querySelectorAll('.legend-item').forEach(item => {
+    hide ? item.classList.add('dimmed') : item.classList.remove('dimmed');
+  });
+  document.querySelectorAll('.legend-cb').forEach(cb => {
+    cb.checked = !hide;
+  });
+  LEGEND.forEach(c => {
+    if (hide) hiddenCommunities.add(c.cid); else hiddenCommunities.delete(c.cid);
+  });
+  const updates = RAW_NODES.map(n => ({ id: n.id, hidden: hide }));
+  nodesDS.update(updates);
+  updateSelectAllState();
+}
+
+const legendEl = document.getElementById('legend');
+LEGEND.forEach(c => {
+  const item = document.createElement('div');
+  item.className = 'legend-item';
+  item.dataset.community = String(c.cid);
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.className = 'legend-cb';
+  cb.checked = true;
+  cb.addEventListener('change', (e) => {
+    e.stopPropagation();
+    if (cb.checked) {
+      hiddenCommunities.delete(c.cid);
+      item.classList.remove('dimmed');
+    } else {
+      hiddenCommunities.add(c.cid);
+      item.classList.add('dimmed');
+    }
+    const updates = RAW_NODES
+      .filter(n => n.community === c.cid)
+      .map(n => ({ id: n.id, hidden: !cb.checked }));
+    nodesDS.update(updates);
+    updateSelectAllState();
+  });
+  item.innerHTML = `<div class="legend-dot" style="background:${c.color}"></div>
+    <span class="legend-label">${c.label}</span>
+    <span class="legend-count">${c.count}</span>`;
+  item.prepend(cb);
+  item.onclick = (e) => {
+    if (e.target === cb) return;
+    cb.checked = !cb.checked;
+    cb.dispatchEvent(new Event('change'));
+  };
+  legendEl.appendChild(item);
+});
+enableLegendReordering(legendEl);
+</script>
+<script>
+// Render hyperedges as shaded regions
+const hyperedges = [];
+let showHulls = true;
+function toggleHulls(visible) {
+    showHulls = Boolean(visible);
+    if (typeof network !== 'undefined' && network && typeof network.redraw === 'function') {
+        network.redraw();
+    }
+}
+// afterDrawing passes ctx already transformed to network coordinate space.
+// Draw node positions raw — no manual pan/zoom/DPR math needed.
+
+// Andrew's monotone chain. Returns the hull in counter-clockwise order, which
+// is what the perimeter must be traced in. Collinear and duplicate points
+// collapse to the extremes, so degenerate member sets render as a segment
+// rather than a zero-area crossed path.
+function convexHull(pts) {
+    const p = pts.slice().sort((a, b) => (a.x - b.x) || (a.y - b.y));
+    if (p.length < 3) return p;
+    const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    const build = seq => {
+        const out = [];
+        for (const q of seq) {
+            while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], q) <= 0) out.pop();
+            out.push(q);
+        }
+        out.pop();
+        return out;
+    };
+    const hull = build(p).concat(build(p.slice().reverse()));
+    return hull.length >= 3 ? hull : p;
+}
+network.on('afterDrawing', function(ctx) {
+    if (!showHulls || !hyperedges.length) return;
+    const hullAlpha = Math.max(0.01, Math.min(0.12, 6 / hyperedges.length));
+    hyperedges.forEach(h => {
+        // Legend toggles only set `hidden` on nodes; getPositions() still
+        // returns them, so skip hidden members or their hull lingers.
+        const positions = h.nodes
+            .filter(nid => { const n = nodesDS.get(nid); return n && n.hidden !== true; })
+            .map(nid => network.getPositions([nid])[nid])
+            .filter(p => p !== undefined);
+        if (positions.length < 2) return;
+        ctx.save();
+        ctx.globalAlpha = hullAlpha;
+        ctx.fillStyle = '#6366f1';
+        ctx.strokeStyle = '#6366f1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        // Centroid and expanded hull in network coordinates.
+        // The perimeter must follow hull order, not h.nodes order: tracing the
+        // raw member order self-intersects whenever the layout does not happen
+        // to place members in angular order, filling as crossed wedges.
+        const cx = positions.reduce((s, p) => s + p.x, 0) / positions.length;
+        const cy = positions.reduce((s, p) => s + p.y, 0) / positions.length;
+        const hull = convexHull(positions);
+        const expanded = hull.map(p => ({
+            x: cx + (p.x - cx) * 1.15,
+            y: cy + (p.y - cy) * 1.15
+        }));
+        ctx.moveTo(expanded[0].x, expanded[0].y);
+        expanded.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 0.4;
+        ctx.stroke();
+        // Label
+        ctx.globalAlpha = 0.8;
+        ctx.fillStyle = '#4f46e5';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(h.label, cx, cy - 5);
+        ctx.restore();
+    });
+});
 </script>
 </body>
 </html>

@@ -9,3 +9,9 @@ analisis_datos/datos/*
 analisis_datos/resultados/*
 !analisis_datos/resultados/.gitkeep
 !analisis_datos/resultados/ventas_ejemplo/
+
+# graphify: caché y respaldos locales (el grafo y el reporte sí se suben)
+graphify-out/cache/
+graphify-out/20*/
+graphify-out/.graphify_partition_cache.json
+graphify-out/.graphify_root

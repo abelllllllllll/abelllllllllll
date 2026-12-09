@@ -1,0 +1,63 @@
+{
+  "analisis_datos/analizar.py": {
+    "mtime": 1796811684.1402001,
+    "seen": 1796812145.6560752,
+    "ast_hash": "cebc486cc2bb58f5012d6e12c2b5bdaa",
+    "semantic_hash": "cebc486cc2bb58f5012d6e12c2b5bdaa"
+  },
+  "analisis_datos/config.py": {
+    "mtime": 1796811684.1402001,
+    "seen": 1796812145.6561282,
+    "ast_hash": "dd525f0d390c66e28932feb375a743ac",
+    "semantic_hash": "dd525f0d390c66e28932feb375a743ac"
+  },
+  "analisis_datos/crear_datos_ejemplo.py": {
+    "mtime": 1796811684.1402001,
+    "seen": 1796812145.6561475,
+    "ast_hash": "aa9a73f6813a374ee01c9f9479518984",
+    "semantic_hash": "aa9a73f6813a374ee01c9f9479518984"
+  },
+  "analisis_datos/herramientas/__init__.py": {
+    "mtime": 1796811684.1402001,
+    "seen": 1796812145.6561632,
+    "ast_hash": "2ae4116b98681eb7b0854c1265997ffa",
+    "semantic_hash": "2ae4116b98681eb7b0854c1265997ffa"
+  },
+  "analisis_datos/herramientas/cargar.py": {
+    "mtime": 1796811684.140527,
+    "seen": 1796812145.6561835,
+    "ast_hash": "2147d35b6c9076b9cf0df1f2529174ed",
+    "semantic_hash": "2147d35b6c9076b9cf0df1f2529174ed"
+  },
+  "analisis_datos/herramientas/graficar.py": {
+    "mtime": 1796811684.140527,
+    "seen": 1796812145.6561997,
+    "ast_hash": "d3f4216f93a2254903ee4ccbcf2d8410",
+    "semantic_hash": "d3f4216f93a2254903ee4ccbcf2d8410"
+  },
+  "analisis_datos/herramientas/limpiar.py": {
+    "mtime": 1796811684.140527,
+    "seen": 1796812145.6562157,
+    "ast_hash": "d5dd1eead1c283d44823bdc75c1d3fe6",
+    "semantic_hash": "d5dd1eead1c283d44823bdc75c1d3fe6"
+  },
+  "analisis_datos/herramientas/reporte.py": {
+    "mtime": 1796811684.140527,
+    "seen": 1796812145.65623,
+    "ast_hash": "ebdf4b11b0bd8e22c47f922ce99d910e",
+    "semantic_hash": "ebdf4b11b0bd8e22c47f922ce99d910e"
+  },
+  "analisis_datos/herramientas/resumir.py": {
+    "mtime": 1796811684.140527,
+    "seen": 1796812145.656245,
+    "ast_hash": "6342466c604d1c1bc5f6b8e3aa85e2e2",
+    "semantic_hash": "6342466c604d1c1bc5f6b8e3aa85e2e2"
+  },
+  "docs/mapa_codigo/graph.json": {
+    "mtime": 1796811830.3846922,
+    "seen": 1796812145.6562598,
+    "ast_hash": "9fea318d384c0f28a5e39b68db71e27b",
+    "semantic_hash": "9fea318d384c0f28a5e39b68db71e27b",
+    "ast_empty": true
+  }
+}
