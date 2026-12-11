@@ -27,12 +27,11 @@ Zona horaria configurada: America/New_York (UTC-5) — no cuadra con España.
 ## Tema y páginas
 - Tema: "New Theme" (publicado, editado el 2026-12-09).
 - Páginas: Contacto, Preguntas frecuentes, Términos, **"Sobre Southern Beats"** (nombre de otra marca),
-  **Envíos** y **Devoluciones** (pensadas para producto físico).
+  Envíos y Devoluciones (corrección: ya estaban adaptadas a producto digital; la FAQ no).
 
 ## Lo que hay que arreglar (sin tocar aún)
 1. Restos de otro proyecto: página "Sobre Southern Beats", colecciones "Ropa" y "Setup gamer".
-2. Páginas de Envíos/Devoluciones no encajan con descargas digitales (en la UE el derecho de
-   desistimiento en contenido digital requiere aviso y consentimiento expreso).
+2. La FAQ hablaba de tallas y envíos (producto físico).
 3. Zona horaria en Nueva York: los informes y fechas salen desfasados.
 4. Sin tráfico: el problema hoy es atraer visitas, no la página.
 5. Precio: el pack (29,90 €) vale solo 1,5 plantillas; revisar en el paso 5.
