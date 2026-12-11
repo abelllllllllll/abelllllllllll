@@ -1,0 +1,77 @@
+{
+  "product": "Caja Clara Pro",
+  "hooks": [
+    {
+      "id": "h1",
+      "angle": "demo",
+      "text": "Watch what the Caja Clara Pro does in five seconds",
+      "needs": "",
+      "source": "template"
+    },
+    {
+      "id": "h2",
+      "angle": "before-after",
+      "text": "Before and after the Caja Clara Pro",
+      "needs": "a real before and after, filmed by you",
+      "source": "template"
+    },
+    {
+      "id": "h3",
+      "angle": "pov",
+      "text": "POV: you finally got the Caja Clara Pro",
+      "needs": "",
+      "source": "template"
+    },
+    {
+      "id": "h4",
+      "angle": "how-to",
+      "text": "3 ways to use the Caja Clara Pro",
+      "needs": "",
+      "source": "template"
+    },
+    {
+      "id": "h5",
+      "angle": "gift",
+      "text": "A gift under $20 that is not another candle",
+      "needs": "",
+      "source": "template"
+    },
+    {
+      "id": "h6",
+      "angle": "unboxing",
+      "text": "Unboxing the Caja Clara Pro",
+      "needs": "",
+      "source": "template"
+    },
+    {
+      "id": "h7",
+      "angle": "question",
+      "text": "Would you put this in your room?",
+      "needs": "",
+      "source": "template"
+    },
+    {
+      "id": "h8",
+      "angle": "explain",
+      "text": "The Caja Clara Pro, explained in 10 seconds",
+      "needs": "",
+      "source": "template"
+    },
+    {
+      "id": "h9",
+      "angle": "price",
+      "text": "This is $19.9. Here is everything it does.",
+      "needs": "",
+      "source": "template"
+    },
+    {
+      "id": "h10",
+      "angle": "tested",
+      "text": "I used the Caja Clara Pro every day for a week. Honest take.",
+      "needs": "you really used it every day for a week",
+      "source": "template"
+    }
+  ],
+  "seen": [],
+  "updated": "2026-12-11"
+}

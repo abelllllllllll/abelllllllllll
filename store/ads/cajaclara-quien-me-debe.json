@@ -1,0 +1,78 @@
+{
+  "status": "draft",
+  "format": "9:16, 1080 x 1920",
+  "seconds": 15.0,
+  "hook": "Así sé en 10 segundos quién me debe dinero",
+  "creator": "",
+  "paid": false,
+  "shots": [
+    {
+      "beat": "hook",
+      "start": 0.0,
+      "end": 2.0,
+      "shot": "the Caja Clara Pro already doing its thing in the first frame, phone held vertical, no logo intro",
+      "on_screen": "Así sé en 10 segundos quién me debe dinero",
+      "voice": "Así sé en 10 segundos quién me debe dinero"
+    },
+    {
+      "beat": "setup",
+      "start": 2.0,
+      "end": 5.0,
+      "shot": "wide: where it lives (shelf, desk, room)",
+      "on_screen": "Tus facturas, gastos, cobros y caja en un solo Excel",
+      "voice": "Tus facturas, gastos, cobros y caja en un solo Excel"
+    },
+    {
+      "beat": "demo",
+      "start": 5.0,
+      "end": 6.6,
+      "shot": "close-up, hands in frame: Apuntas una factura y su estado cambia solo: cobrada, pendiente o vencida",
+      "on_screen": "Apuntas una factura y su estado...",
+      "voice": "Apuntas una factura y su estado cambia solo: cobrada, pendiente o vencida"
+    },
+    {
+      "beat": "demo",
+      "start": 6.6,
+      "end": 8.3,
+      "shot": "close-up, hands in frame: El dashboard muestra beneficio, margen y caja del mes",
+      "on_screen": "El dashboard muestra beneficio, margen y...",
+      "voice": "El dashboard muestra beneficio, margen y caja del mes"
+    },
+    {
+      "beat": "demo",
+      "start": 8.3,
+      "end": 9.9,
+      "shot": "close-up, hands in frame: Te dice cuánto apartar para IVA e IRPF (orientativo, tipos editables)",
+      "on_screen": "Te dice cuánto apartar para IVA...",
+      "voice": "Te dice cuánto apartar para IVA e IRPF (orientativo, tipos editables)"
+    },
+    {
+      "beat": "offer",
+      "start": 9.9,
+      "end": 12.9,
+      "shot": "the product boxed, or the set if there is a bundle",
+      "on_screen": "$19.9",
+      "voice": ""
+    },
+    {
+      "beat": "cta",
+      "start": 12.9,
+      "end": 15.0,
+      "shot": "the product on, your logo text, the link",
+      "on_screen": "messirvemix.myshopify.com",
+      "voice": "Get it at messirvemix.myshopify.com."
+    }
+  ],
+  "caption": "Así sé en 10 segundos quién me debe dinero messirvemix.myshopify.com",
+  "notes": [
+    "keep text in the middle of the frame: the app's caption and buttons cover the bottom and the right edge",
+    "film it yourself or with a creator: never reuse another store's video or sound you do not have the rights to",
+    "show only what your own sample really does"
+  ],
+  "slug": "cajaclara-quien-me-debe",
+  "created": "2026-12-11",
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  }
+}

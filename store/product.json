@@ -1,0 +1,16 @@
+{
+  "name": "Caja Clara Pro",
+  "price": 19.9,
+  "currency": "EUR",
+  "copy": {
+    "subhead": "Tus facturas, gastos, cobros y caja en un solo Excel",
+    "bullets": [
+      "Apuntas una factura y su estado cambia solo: cobrada, pendiente o vencida",
+      "El dashboard muestra beneficio, margen y caja del mes",
+      "Te dice cuánto apartar para IVA e IRPF (orientativo, tipos editables)"
+    ]
+  },
+  "evidence": {
+    "facts": ["Dashboard con 16 indicadores y 5 gráficos", "Excel 2010+ y Google Sheets", "Sin macros", "Pago único 19,90 €"]
+  }
+}
